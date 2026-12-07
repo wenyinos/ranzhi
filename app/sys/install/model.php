@@ -289,6 +289,10 @@ class installModel extends model
     {
         $dbFile = $this->app->getBasePath() . 'db' . DS . 'ranzhi.sql';
         $tables = explode(";\n", file_get_contents($dbFile));
+
+        /* Select the database, so INSERT/ALTER statements work too. */
+        $this->dbh->exec("USE `" . $this->config->db->name . "`");
+
         foreach($tables as $table)
         {
             $table = trim($table);
@@ -298,7 +302,15 @@ class installModel extends model
             {
                 $table = str_replace('--', '', $table);
             }
-            $table = preg_replace('/`(\w+)_/', $this->config->db->name . ".`\${1}_" . $this->config->db->prefix, $table);
+            /* Only prefix the table name, never column or index names. */
+            $table = preg_replace_callback('/((?:CREATE TABLE\s+(?:IF NOT EXISTS\s+)?|DROP TABLE IF EXISTS\s+))`(\w+)`/i', function($matches)
+            {
+                $tableName = $matches[2];
+                $prefix    = isset($this->config->db->prefix) ? $this->config->db->prefix : '';
+                if($prefix and strpos($tableName, '_') !== false) $tableName = preg_replace('/^(\w+?)_/', '$1_' . $prefix, $tableName, 1);
+
+                return $matches[1] . '`' . $this->config->db->name . '`.`' . $tableName . '`';
+            }, $table);
 
             if(!$this->dbh->query($table)) return false;
         }

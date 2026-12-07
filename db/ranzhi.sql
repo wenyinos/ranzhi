@@ -8,7 +8,7 @@ CREATE TABLE `crm_address` (
   `location` varchar(255) NOT NULL,
   PRIMARY KEY (`id`),
   KEY `objectType` (`objectType`,`objectID`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `crm_contact`;
 CREATE TABLE `crm_contact` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -54,7 +54,7 @@ CREATE TABLE `crm_contact` (
   KEY `contactedBy` (`contactedBy`),
   KEY `contactedDate` (`contactedDate`),
   KEY `nextDate` (`nextDate`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `crm_delivery`;
 CREATE TABLE `crm_delivery` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -64,7 +64,7 @@ CREATE TABLE `crm_delivery` (
   `comment` text NOT NULL,
   PRIMARY KEY (`id`),
   KEY `contract` (`contract`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `crm_plan`;
 CREATE TABLE `crm_plan` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -74,7 +74,7 @@ CREATE TABLE `crm_plan` (
   `returnedDate` date NOT NULL,
   PRIMARY KEY (`id`),
   KEY `contract` (`contract`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `crm_contract`;
 CREATE TABLE `crm_contract` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -122,13 +122,13 @@ CREATE TABLE `crm_contract` (
   KEY `handlers` (`handlers`),
   KEY `contactedDate` (`contactedDate`),
   KEY `nextDate` (`nextDate`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `crm_contractorder`;
 CREATE TABLE `crm_contractorder` (
   `contract` mediumint(8) unsigned NOT NULL,
   `order` mediumint(8) unsigned NOT NULL,
   UNIQUE KEY `contract` (`contract`,`order`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `crm_customer`;
 CREATE TABLE `crm_customer` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -173,7 +173,7 @@ CREATE TABLE `crm_customer` (
   KEY `assignedTo` (`assignedTo`),
   KEY `contactedDate` (`contactedDate`),
   KEY `nextDate` (`nextDate`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `crm_order`;
 CREATE TABLE `crm_order` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -213,7 +213,7 @@ CREATE TABLE `crm_order` (
   KEY `closedReason` (`closedReason`),
   KEY `contactedDate` (`contactedDate`),
   KEY `nextDate` (`nextDate`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `crm_resume`;
 CREATE TABLE `crm_resume` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -231,14 +231,14 @@ CREATE TABLE `crm_resume` (
   KEY `customer` (`customer`),
   KEY `left` (`left`),
   KEY `maker` (`maker`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `crm_service`;
 CREATE TABLE `crm_service` (
   `customer` mediumint(8) unsigned NOT NULL,
   `product` mediumint(8) unsigned NOT NULL,
   `expire` date NOT NULL,
   UNIQUE KEY `customer` (`customer`,`product`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `crm_salesgroup`;
 CREATE TABLE `crm_salesgroup` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -246,14 +246,14 @@ CREATE TABLE `crm_salesgroup` (
   `desc` varchar(255) NOT NULL,
   `users` varchar(255) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `crm_salespriv`;
 CREATE TABLE `crm_salespriv` (
   `account` char(30) NOT NULL,
   `salesgroup` mediumint(8) unsigned NOT NULL,
   `priv` enum('view','edit') NOT NULL,
   KEY `account` (`account`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `oa_doc`;
 CREATE TABLE `oa_doc` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -275,7 +275,7 @@ CREATE TABLE `oa_doc` (
   `groups` varchar(255) NOT NULL DEFAULT '',
   `deleted` enum('0','1') NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `oa_doccontent`;
 CREATE TABLE IF NOT EXISTS `oa_doccontent` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -288,7 +288,7 @@ CREATE TABLE IF NOT EXISTS `oa_doccontent` (
   `version` smallint(5) unsigned NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `docVersion` (`doc`,`version`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `oa_doclib`;
 CREATE TABLE `oa_doclib` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -305,7 +305,7 @@ CREATE TABLE `oa_doclib` (
   `editedDate` datetime NOT NULL,
   `deleted` enum('0','1') NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `oa_project`;
 CREATE TABLE `oa_project` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -321,7 +321,7 @@ CREATE TABLE `oa_project` (
   `whitelist` varchar(255) NOT NULL,
   `deleted` enum('0','1') NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`)
-) ENGINE='MyISAM' COLLATE 'utf8_general_ci'; 
+) ENGINE='InnoDB' COLLATE 'utf8_general_ci'; 
 -- DROP TABLE IF EXISTS `oa_attend`;
 CREATE TABLE `oa_attend` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -347,7 +347,7 @@ CREATE TABLE `oa_attend` (
   KEY `reviewStatus` (`reviewStatus`),
   KEY `reviewedBy` (`reviewedBy`),
   UNIQUE KEY `attend` (`date`,`account`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `oa_attendstat`;
 CREATE TABLE `oa_attendstat` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -373,7 +373,7 @@ CREATE TABLE `oa_attendstat` (
   KEY `month` (`month`),
   KEY `status` (`status`),
   UNIQUE KEY `attend` (`month`,`account`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `oa_overtime`;
 CREATE TABLE `oa_overtime` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -397,7 +397,7 @@ CREATE TABLE `oa_overtime` (
   KEY `type` (`type`),
   KEY `status` (`status`),
   KEY `createdBy` (`createdBy`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `oa_holiday`;
 CREATE TABLE `oa_holiday` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -410,7 +410,7 @@ CREATE TABLE `oa_holiday` (
   PRIMARY KEY (`id`),
   KEY `year` (`year`),
   KEY `name` (`name`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `oa_leave`;
 CREATE TABLE `oa_leave` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -433,7 +433,7 @@ CREATE TABLE `oa_leave` (
   KEY `type` (`type`),
   KEY `status` (`status`),
   KEY `createdBy` (`createdBy`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `oa_lieu`;
 CREATE TABLE `oa_lieu` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -454,7 +454,7 @@ CREATE TABLE `oa_lieu` (
   KEY `year` (`year`),
   KEY `status` (`status`),
   KEY `createdBy` (`createdBy`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `oa_trip`;
 CREATE TABLE `oa_trip` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -474,7 +474,7 @@ CREATE TABLE `oa_trip` (
   PRIMARY KEY (`id`),
   KEY `year` (`year`),
   KEY `createdBy` (`createdBy`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `oa_todo`;
 CREATE TABLE IF NOT EXISTS `oa_todo` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -498,7 +498,7 @@ CREATE TABLE IF NOT EXISTS `oa_todo` (
   `closedDate` datetime NOT NULL,
   PRIMARY KEY  (`id`),
   KEY `user` (`account`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `oa_refund`;
 CREATE TABLE IF NOT EXISTS `oa_refund` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -529,14 +529,14 @@ CREATE TABLE IF NOT EXISTS `oa_refund` (
   KEY `refundBy` (`refundBy`),
   KEY `category` (`category`),
   KEY `date` (`date`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `sys_relation`;
 CREATE TABLE `sys_relation` (
   `type` char(20) NOT NULL,
   `id` mediumint(8) NOT NULL,
   `category` mediumint(8) NOT NULL,
   UNIQUE KEY `relation` (`type`,`id`,`category`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `cash_depositor`;
 CREATE TABLE `cash_depositor` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -555,7 +555,7 @@ CREATE TABLE `cash_depositor` (
   `editedBy` char(30) NOT NULL DEFAULT '',
   `editedDate` datetime NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `cash_balance`;
 CREATE TABLE `cash_balance` ( 
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -569,7 +569,7 @@ CREATE TABLE `cash_balance` (
   `editedDate` datetime NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `depositor` (`depositor`,`date`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `cash_trade`;
 CREATE TABLE `cash_trade` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT, 
@@ -602,8 +602,11 @@ CREATE TABLE `cash_trade` (
   KEY `contract` (`contract`),
   KEY `investID` (`investID`),
   KEY `loanID` (`loanID`),
-  KEY `dept` (`dept`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+  KEY `dept` (`dept`),
+  KEY `type_date` (`type`, `date`),
+  KEY `category` (`category`),
+  KEY `currency` (`currency`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `team_thread`;
 CREATE TABLE IF NOT EXISTS `team_thread` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -624,7 +627,7 @@ CREATE TABLE IF NOT EXISTS `team_thread` (
   `hidden` enum('0','1') NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   KEY `category` (`board`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `team_reply`;
 CREATE TABLE IF NOT EXISTS `team_reply` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -638,7 +641,7 @@ CREATE TABLE IF NOT EXISTS `team_reply` (
   PRIMARY KEY (`id`),
   KEY `thread` (`thread`),
   KEY `author` (`author`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `sys_action`;
 CREATE TABLE `sys_action` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -657,7 +660,7 @@ CREATE TABLE `sys_action` (
   KEY `customer` (`customer`),
   KEY `contact` (`contact`),
   KEY `date` (`date`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `sys_block`;
 CREATE TABLE `sys_block` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -673,7 +676,7 @@ CREATE TABLE `sys_block` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `accountAppOrder` (`account`, `app`, `order`),
   KEY `account` (`account`, `app`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `sys_category`;
 CREATE TABLE `sys_category` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -704,7 +707,7 @@ CREATE TABLE `sys_category` (
   KEY `order` (`order`),
   KEY `parent` (`parent`),
   KEY `path` (`path`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `sys_package`;
 CREATE TABLE IF NOT EXISTS `sys_package` (
   `id` mediumint(8) unsigned NOT NULL auto_increment,
@@ -726,7 +729,7 @@ CREATE TABLE IF NOT EXISTS `sys_package` (
   UNIQUE KEY `code` (`code`),
   KEY `name` (`name`),
   KEY `addedTime` (`installedTime`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `sys_config`;
 CREATE TABLE `sys_config` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -738,7 +741,7 @@ CREATE TABLE `sys_config` (
   `value` text NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `unique` (`owner`,`app`,`module`,`section`,`key`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `sys_entry`;
 CREATE TABLE `sys_entry` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -763,7 +766,7 @@ CREATE TABLE `sys_entry` (
   `category` mediumint(8) unsigned NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   UNIQUE KEY `code` (`code`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `sys_article`;
 CREATE TABLE `sys_article` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -792,7 +795,7 @@ CREATE TABLE `sys_article` (
   KEY `order` (`order`),
   KEY `views` (`views`),
   KEY `sticky` (`sticky`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `sys_tag`;
 CREATE TABLE `sys_tag` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -801,7 +804,7 @@ CREATE TABLE `sys_tag` (
   PRIMARY KEY (`id`),
   KEY `tag` (`tag`),
   KEY `rank` (`rank`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `sys_message`;
 CREATE TABLE IF NOT EXISTS `sys_message` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -818,7 +821,7 @@ CREATE TABLE IF NOT EXISTS `sys_message` (
   PRIMARY KEY (`id`),
   KEY `status` (`status`),
   KEY `object` (`objectType`,`objectID`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `sys_file`;
 CREATE TABLE `sys_file` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -837,7 +840,7 @@ CREATE TABLE `sys_file` (
   `extra` varchar(255) NOT NULL,
   PRIMARY KEY (`id`),
   KEY `object` (`objectType`,`objectID`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `sys_history`;
 CREATE TABLE `sys_history` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -848,7 +851,7 @@ CREATE TABLE `sys_history` (
   `diff` mediumtext NOT NULL,
   PRIMARY KEY (`id`),
   KEY `action` (`action`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `sys_lang`;
 CREATE TABLE `sys_lang` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -861,7 +864,7 @@ CREATE TABLE `sys_lang` (
   `system` enum('0','1') NOT NULL DEFAULT '1',
   PRIMARY KEY (`id`),
   UNIQUE KEY `lang` (`app`,`lang`,`module`,`section`,`key`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `sys_product`;
 CREATE TABLE `sys_product` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -880,7 +883,7 @@ CREATE TABLE `sys_product` (
   KEY `name` (`name`),
   KEY `type` (`type`),
   KEY `status` (`status`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `sys_schema`;
 CREATE TABLE `sys_schema` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -895,7 +898,7 @@ CREATE TABLE `sys_schema` (
   `dept`     char(10) NOT NULL,
   `product`  char(10) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `sys_sso`;
 CREATE TABLE `sys_sso` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -905,7 +908,7 @@ CREATE TABLE `sys_sso` (
   `time` datetime NOT NULL,
   PRIMARY KEY (`id`),
   KEY `sid` (`sid`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `sys_task`;
 CREATE TABLE `sys_task` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -950,7 +953,7 @@ CREATE TABLE `sys_task` (
   KEY `closedBy` (`closedBy`),
   KEY `closedReason` (`closedReason`),
   KEY `type` (`type`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `sys_team`;
 CREATE TABLE `sys_team` (
   `type` char(30) NOT NULL,
@@ -965,13 +968,13 @@ CREATE TABLE `sys_team` (
   `left` decimal(12,1) unsigned NOT NULL,
   `order` tinyint(3) unsigned NOT NULL,
   PRIMARY KEY (`type`,`id`,`account`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `sys_user`;
 CREATE TABLE `sys_user` (
   `id` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
   `dept` mediumint(8) unsigned NOT NULL,
   `account` char(30) NOT NULL DEFAULT '',
-  `password` char(32) NOT NULL DEFAULT '',
+  `password` varchar(255) NOT NULL DEFAULT '',
   `realname` char(30) NOT NULL DEFAULT '',
   `role` char(30) NOT NULL,
   `nickname` char(60) NOT NULL DEFAULT '',
@@ -1003,27 +1006,27 @@ CREATE TABLE `sys_user` (
   KEY `admin` (`admin`),
   KEY `accountPassword` (`account`,`password`),
   KEY `dept` (`dept`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `sys_group`;
 CREATE TABLE IF NOT EXISTS `sys_group` (
   `id` mediumint(8) unsigned NOT NULL auto_increment,
   `name` char(30) NOT NULL,
   `desc` char(255) NOT NULL default '',
   PRIMARY KEY  (`id`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB  DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `sys_usergroup`;
 CREATE TABLE `sys_usergroup` (
   `account` char(30) NOT NULL DEFAULT '',
   `group` mediumint(8) unsigned NOT NULL DEFAULT '0',
   UNIQUE KEY `account` (`account`,`group`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `sys_grouppriv`;
 CREATE TABLE IF NOT EXISTS `sys_grouppriv` (
   `group` mediumint(8) unsigned NOT NULL default '0',
   `module` char(30) NOT NULL default '',
   `method` char(30) NOT NULL default '',
   UNIQUE KEY `group` (`group`,`module`,`method`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 -- DROP TABLE IF EXISTS `sys_userquery`;
 CREATE TABLE IF NOT EXISTS `sys_userquery` (
   `id` mediumint(8) unsigned NOT NULL auto_increment,
@@ -1035,7 +1038,7 @@ CREATE TABLE IF NOT EXISTS `sys_userquery` (
   PRIMARY KEY  (`id`),
   KEY `account` (`account`),
   KEY `module` (`module`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 -- DROP TABLE IF EXISTS `sys_cron`;
 CREATE TABLE IF NOT EXISTS `sys_cron` (
@@ -1052,7 +1055,7 @@ CREATE TABLE IF NOT EXISTS `sys_cron` (
   `status` varchar(20) NOT NULL,
   `lastTime` datetime NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 INSERT INTO `sys_category` (`id`, `name`, `parent`, `path`, `grade`, `type`, `major`) VALUES
 ('1', '主营业务收入',   '0', ',1,', 1, 'in',  '1'),
@@ -1711,7 +1714,7 @@ CREATE TABLE IF NOT EXISTS `im_chat` (
   KEY `public` (`public`),
   KEY `createdBy` (`createdBy`),
   KEY `editedBy` (`editedBy`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 -- DROP TABLE IF EXISTS `im_message`;
 CREATE TABLE IF NOT EXISTS `im_message` (
@@ -1728,7 +1731,7 @@ CREATE TABLE IF NOT EXISTS `im_message` (
   KEY `mcgid` (`cgid`),
   KEY `muser` (`user`),
   KEY `mtype` (`type`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 -- DROP TABLE IF EXISTS `im_chatuser`;
 CREATE TABLE IF NOT EXISTS `im_chatuser`(
@@ -1748,7 +1751,7 @@ CREATE TABLE IF NOT EXISTS `im_chatuser`(
   KEY `star` (`star`),
   KEY `hide` (`hide`),
   UNIQUE KEY `chatuser` (`cgid`, `user`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 -- DROP TABLE IF EXISTS `im_usermessage`;
 CREATE TABLE IF NOT EXISTS `im_usermessage`(
@@ -1760,7 +1763,7 @@ CREATE TABLE IF NOT EXISTS `im_usermessage`(
   `data` text NOT NULL DEFAULT '',
   PRIMARY KEY `id` (`id`),
   KEY `muser` (`user`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 -- DROP TABLE IF EXISTS `im_chatfile`;
 CREATE TABLE IF NOT EXISTS `im_chatfile`(
@@ -1770,7 +1773,7 @@ CREATE TABLE IF NOT EXISTS `im_chatfile`(
   `title` char(90) NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `chatfile` (`gid`, `file`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 ALTER TABLE `sys_user` ADD `status` enum('online', 'away', 'busy', 'offline') NOT NULL DEFAULT 'offline'; 
 
@@ -1881,7 +1884,10 @@ CREATE TABLE IF NOT EXISTS `cash_invoice` (
     `deleted`     tinyint      NOT NULL DEFAULT 0,
     PRIMARY KEY (`id`),
     KEY `idx_type` (`type`),
-    KEY `idx_customer` (`customer`)
+    KEY `idx_customer` (`customer`),
+    KEY `idx_deleted` (`deleted`),
+    KEY `idx_status` (`status`),
+    KEY `idx_issueDate` (`issueDate`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 CREATE TABLE IF NOT EXISTS `crm_opportunity` (
