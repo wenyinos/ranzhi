@@ -32,7 +32,7 @@ $config->framework->purifier       = false; // 是否对数据做purifier处理�
 $config->framework->logDays        = 14;    // 日志文件保存的天数。              The days to save log files.
 
 /* Basic settings. */
-$config->version      = '4.2.1';           // The version of ranzhi. Don't change it.
+$config->version      = '4.2.2';           // The version of ranzhi. Don't change it.
 $config->charset      = 'UTF-8';           // The charset of ranzhi.
 $config->cookieLife   = time() + 2592000;  // The cookie life time.
 $config->timezone     = 'Asia/Shanghai';   // The time zone setting, for more see http://www.php.net/manual/en/timezones.php
@@ -84,7 +84,7 @@ $config->dashboard->modules = 'my,todo';
 
 /* Upload settings: danger files and max upload size. */
 $config->file = new stdclass();
-$config->file->dangers = 'php,php3,php4,phtml,php5,jsp,py,rb,asp,aspx,ashx,asa,cer,cdx,aspl,shtm,shtml,html,htm';
+$config->file->dangers = 'php,php3,php4,php5,php7,php8,phtml,pht,jsp,jspx,py,rb,pl,cgi,asp,aspx,ashx,asa,cer,cdx,aspl,shtm,shtml,html,htm,svg,svgz,xml,xsl,js,mjs,json,swf,bat,cmd,com,exe,dll,vbs,ps1,sh';
 $config->file->maxSize = 1024 * 1024;
 
 /* IP white list settings.*/

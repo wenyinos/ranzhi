@@ -1,6 +1,6 @@
 # 然之协同 (Ranzhi)
 
-开源团队协作管理系统 v4.2.1，由[易软天创](http://www.cnezsoft.com/)开发，基于 ZenTaoPHP 框架。
+开源团队协作管理系统 v4.2.2，由[易软天创](http://www.cnezsoft.com/)开发，基于 ZenTaoPHP 框架。
 
 ## 功能模块
 
@@ -19,7 +19,7 @@
 ## 环境要求
 
 - **PHP**: 8.4+（已完整适配，见「[PHP 8.4+ 兼容性](#php-84-兼容性)」）
-- **MySQL**: 5.7+ / MariaDB 10.3+
+- **MySQL**: 8.0+ 推荐（5.7+ 亦可）；安装脚本使用 InnoDB 引擎，转账/批量写入等事务依赖 InnoDB
 - **Web Server**: Nginx 或 Apache（需开启 URL Rewrite / 伪静态）
 - **Composer**: 2.x（用于安装依赖）
 
@@ -54,6 +54,8 @@ composer install
 
 ### 本地部署
 
+推荐使用 Web 安装向导（v4.2.2 已验证完整安装流程）：
+
 ```bash
 # 1. 克隆代码
 git clone <repo-url> ranzhi
@@ -62,11 +64,22 @@ cd ranzhi
 # 2. 安装 Composer 依赖
 composer install
 
-# 3. 配置数据库连接
-cp config/config.php config/my.php
-# 编辑 my.php，填入数据库连接信息
+# 3. 确保 config/、www/data/、tmp/ 可写
+chmod -R 777 config www/data tmp
 
-# 4. 导入数据库
+# 4. 浏览器访问安装向导
+#    http://your-host/sys/install.php
+#    按提示填写数据库信息，向导会自动建库、建表、创建管理员和内置入口
+```
+
+手工部署（无安装向导时）：
+
+```bash
+# 1-2 同上
+# 3. 复制配置并填写数据库连接
+cp config/config.php config/my.php
+
+# 4. 导入数据库（需先建库，并建议设置 sql_mode=''）
 mysql -u root -p ranzhi < db/ranzhi.sql
 
 # 5. 配置 Web 服务器（见下方伪静态配置）
@@ -262,28 +275,87 @@ app/{app}/{module}/
 
 ## 数据库升级
 
+v4.2.2 以 `db/ranzhi.sql` 作为全新安装的唯一事实源，未附独立升级脚本；v4.2.1 → v4.2.2 的数据库差异见下方「v4.2.2 数据库变更」。
+
 ```bash
-# 按版本顺序执行升级脚本
+# 历史版本升级脚本按版本顺序执行
 mysql -u root -p ranzhi < db/upgrade4.0.sql
 mysql -u root -p ranzhi < db/upgrade4.1.sql
 mysql -u root -p ranzhi < db/upgrade4.2.1.sql  # v4.2.1: 进销存 + CRM 增强（11 张新表）
 ```
 
-### v4.2.1 新增数据库表
+### v4.2.2 数据库变更
 
-| 表名 | 说明 |
+| 变更 | 说明 |
 |------|------|
-| `sys_purchase` | 采购单主表 |
-| `sys_purchaseitem` | 采购明细行 |
-| `sys_warehouse` | 仓库 |
-| `sys_stock` | 库存台账 |
-| `sys_stocklog` | 出入库流水 |
-| `cash_invoice` | 发票 |
-| `crm_opportunity` | 商机 |
-| `crm_opportunitylog` | 商机阶段变更日志 |
-| `crm_followup` | 跟进记录 |
-| `crm_quote` | 报价单 |
-| `crm_quoteitem` | 报价明细行 |
+| 全部表 `ENGINE=InnoDB` | 转账、批量记账、余额更新等事务依赖 InnoDB 才会真正回滚 |
+| `cash_trade` 索引 | 新增 `type_date(type,date)`、`category`、`currency` |
+| `cash_invoice` 索引 | 新增 `deleted`、`status`、`issueDate` |
+| `sys_user.password` | `char(32)` → `varchar(255)`，用于 `password_hash` |
+
+存量库（从 v4.2.1 升级）可执行：
+
+```sql
+ALTER TABLE cash_trade ENGINE=InnoDB;
+ALTER TABLE cash_balance ENGINE=InnoDB;
+ALTER TABLE crm_contract ENGINE=InnoDB;
+ALTER TABLE crm_contractorder ENGINE=InnoDB;
+ALTER TABLE oa_project ENGINE=InnoDB;
+ALTER TABLE sys_user MODIFY password VARCHAR(255) NOT NULL DEFAULT '';
+ALTER TABLE cash_trade ADD INDEX type_date (type, date), ADD INDEX category (category), ADD INDEX currency (currency);
+ALTER TABLE cash_invoice ADD INDEX idx_deleted (deleted), ADD INDEX idx_status (status), ADD INDEX idx_issueDate (issueDate);
+```
+
+其余 MyISAM 表可生成转换语句：
+
+```sql
+SELECT CONCAT('ALTER TABLE `', table_name, '` ENGINE=InnoDB;')
+FROM information_schema.tables
+WHERE table_schema = DATABASE() AND engine = 'MyISAM';
+```
+
+## v4.2.2 更新内容
+
+v4.2.2 是一次安全加固与运行稳定性版本，主要变更：
+
+**认证与密码**
+- 密码存储改为 `password_hash()`，登录兼容旧 md5 格式并在成功后透明重哈希
+- 修改密码强制校验原密码
+- keepLogin cookie 增加 `HttpOnly` / `SameSite=Lax`（HTTPS 下 `Secure`）
+- 登录成功后 `session_regenerate_id()`，移除 GET 传 session_id
+- Cookie 自动登录、SSO 登录链路保持兼容
+
+**CSRF 与 SSO**
+- 框架层对非 GET 请求校验 `Origin`/`Referer` 同源，跨站 POST 直接拒绝
+- SSO 新增 `token + HMAC authcode` 协议，保留旧 `md5(password.key)` 回退
+- SSO 响应不再返回密码哈希；entry key 与 SSO token 改用 `random_bytes`
+
+**注入与 XSS**
+- 搜索字段名、CRM block、合同、博客、账户对账、block orderBy、用户列表 orderBy 全部参数化/白名单
+- `filterXSS()` 增强：移除 `on*` 事件属性、`script/iframe/object/embed/style/form` 等标签、`javascript:`、`data:text/html`
+- 线程、公告、文章、文档、任务、交易、联系人、商机、消息等富文本输出点增加过滤
+
+**权限与业务**
+- 商机/报价/跟进/地址按客户可见性过滤，详情/编辑/删除均校验
+- 请假、报销详情增加创建人/审批人/部门主管校验；审批与打款校验审批人角色和单据状态
+- 线索领取改为原子 `UPDATE ... LIMIT`
+- 合同取消不再重置仍挂在其他有效合同上的订单
+- cron 禁用 system 类型命令；vcard 限制本人/管理员；上传危险扩展名扩充并精确匹配；`www/data/` 增加禁止 PHP 执行的 `.htaccess`
+
+**数据正确性与性能**
+- 修复导入预览 `$i + 1;` 导致主记录丢失、CTM 导出 `nextDate` 错拷、发票税额完全由用户提交
+- 批量记账/更新/导入/明细/余额更新包事务；对账累加改整数分
+- 导入查重、invest/loan 汇总、合同统计/导出、group 成员查询改为批量查询
+- 实现 `printRegion()`，恢复文章/消息页面侧栏
+- 修复安装向导：表名前缀正则不再误伤索引名；建表前 `USE` 数据库以执行 INSERT/ALTER
+
+**验证记录（2026-12-07）**
+- 环境：PHP 8.5 + MySQL 8.0，全新容器安装
+- 全量 `php -l`：945 个文件零错误（排除 `app/*/ext/*` 合并文件）
+- Web 安装向导：step0→step4 完整跑通，70 张表全部 InnoDB
+- 登录后遍历 155 条无参路由 × 中英双语：零 Fatal/Parse/Uncaught
+- 运行态业务链路：CRM（客户/联系人/订单/商机/报价/跟进）、cash（记账/转账/发票/批量记账）、OA（请假审批、报销审批与打款）、项目、文档、上传、搜索、改密、cookie 自动登录全部通过
+- 普通用户越权验证：客户/商机详情跳访问受限，删除他人发票被拒，请假/报销详情受限
 
 ## 已知问题与修复
 
