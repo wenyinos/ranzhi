@@ -8,8 +8,10 @@ class opportunityModel extends model
 
     public function getList($stage = '', $status = 'open', $owner = '', $orderBy = 'id_desc', $pager = null)
     {
+        $customerIdList = $this->loadModel('customer')->getCustomersSawByMe();
         return $this->dao->select('*')->from(TABLE_OPPORTUNITY)
             ->where('deleted')->eq(0)
+            ->andWhere('customer')->in(array_keys($customerIdList))
             ->beginIF($status)->andWhere('status')->eq($status)->fi()
             ->beginIF($stage)->andWhere('stage')->eq($stage)->fi()
             ->beginIF($owner)->andWhere('owner')->eq($owner)->fi()

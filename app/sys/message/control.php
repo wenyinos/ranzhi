@@ -20,6 +20,7 @@ class message extends control
      */
     public function index($pageID = 1)
     {
+        $this->loadModel('block', 'sys');
         $this->app->loadClass('pager', $static = true);
         $pager = new pager($recTotal = 0, $recPerPage = 10, $pageID);
 

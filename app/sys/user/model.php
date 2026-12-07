@@ -300,12 +300,21 @@ class userModel extends model
      */     
     public function updatePassword($account)
     { 
+        $user        = $this->getByAccount($account);
+        $oldPassword = (string)$this->post->oldPassword;
+
+        if(!$user or $oldPassword == '' or !$this->verifyPassword($oldPassword, $user))
+        {
+            dao::$errors['oldPassword'][] = $this->lang->user->oldPasswordError;
+            return false;
+        }
+
         $this->checkPassword();
         if(dao::isError()) return false;
 
         $user = fixer::input('post')
             ->setIF($this->post->password1 != false, 'password', $this->createPassword($this->post->password1, $account))
-            ->remove('password1, password2, ip, account, admin, join, visits')
+            ->remove('password1, password2, oldPassword, ip, account, admin, join, visits')
             ->get();
 
         $this->dao->update(TABLE_USER)->data($user)->autoCheck()->where('account')->eq($account)->exec();
@@ -396,6 +405,8 @@ class userModel extends model
         }
 
         /* Update user data. */
+        if(strpos((string)$user->password, '$2') !== 0 and $this->post->rawPassword) $user->password = $this->createPasswordFromRawHash($this->post->rawPassword, $user->account);
+
         $user->ip     = $this->server->remote_addr;
         $user->last   = helper::now();
         $user->ping   = helper::now();
@@ -486,9 +497,17 @@ class userModel extends model
      */
     public function keepLogin($user)
     {
-        setcookie('keepLogin', 'on', $this->config->cookieLife, $this->config->webRoot);
-        setcookie('ra', $user->account, $this->config->cookieLife, $this->config->webRoot);
-        setcookie('rp', sha1($user->account . $user->password . $this->server->request_time), $this->config->cookieLife, $this->config->webRoot);
+        $cookieParams = array(
+            'expires'  => $this->config->cookieLife,
+            'path'     => $this->config->webRoot,
+            'httponly' => true,
+            'samesite' => 'Lax',
+        );
+        if(!empty($_SERVER['HTTPS']) and strtolower($_SERVER['HTTPS']) != 'off') $cookieParams['secure'] = true;
+
+        setcookie('keepLogin', 'on', $cookieParams);
+        setcookie('ra', $user->account, $cookieParams);
+        setcookie('rp', sha1($user->account . $user->password . $this->server->request_time), $cookieParams);
     }
 
     /**
@@ -581,7 +600,38 @@ class userModel extends model
      */
     public function createPassword($password, $account)
     {
-        return md5(md5($password) . $account);
+        return password_hash(md5($password) . $account, PASSWORD_DEFAULT);
+    }
+
+    /**
+     * Create a password hash from the md5 hash submitted by the browser.
+     *
+     * @param  string    $rawHash
+     * @param  string    $account
+     * @access public
+     * @return string
+     */
+    public function createPasswordFromRawHash($rawHash, $account)
+    {
+        return password_hash($rawHash . $account, PASSWORD_DEFAULT);
+    }
+
+    /**
+     * Verify a plain password against the stored password.
+     *
+     * @param  string    $password
+     * @param  object    $user
+     * @access public
+     * @return bool
+     */
+    public function verifyPassword($password, $user)
+    {
+        if(!$user) return false;
+
+        if(strpos((string)$user->password, '$2') === 0) return password_verify(md5($password) . $user->account, $user->password);
+
+        $hash = md5(md5($password) . $user->account);
+        return $hash == $user->password or md5($password) == $user->password or md5(md5($password)) == $user->password;
     }
 
     /**
@@ -594,16 +644,27 @@ class userModel extends model
      */
     public function compareHashPassword($password, $user)
     {
-        if(!empty($this->config->notEncryptedPwd))
-        {
-            $password = md5(md5(md5($password) . $user->account) . $this->session->random);
-        }
-        /* Check Hash if password leng is 40. */
+        $rawHash        = (string)$this->post->rawPassword;
         $passwordLength = strlen($password);
+
+        /* Keep login cookie: sha1(account . password . request time). */
         if($passwordLength == 40)
         {
             $hash = sha1($user->account . $user->password . strtotime($user->last));
             if($password == $hash) return true;
+        }
+
+        /* New password_hash format, verify md5(raw password) + account. */
+        if(strpos((string)$user->password, '$2') === 0)
+        {
+            if($rawHash === '' and $passwordLength == 32) $rawHash = $password;
+            if($rawHash === '') return false;
+            return password_verify($rawHash . $user->account, $user->password);
+        }
+
+        if(!empty($this->config->notEncryptedPwd))
+        {
+            $password = md5(md5(md5($password) . $user->account) . $this->session->random);
         }
 
         return $password == md5($user->password . $this->session->random);

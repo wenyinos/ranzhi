@@ -923,6 +923,7 @@ class baseDAO
         {
             $max  = str_replace('fetch', '', $funcName);
             $stmt = $this->query();
+            if(!$stmt) return array();
 
             $rows = array();
             $key  = isset($funcArgs[0]) ? $funcArgs[0] : '';

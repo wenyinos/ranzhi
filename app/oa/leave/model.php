@@ -286,6 +286,7 @@ class leaveModel extends model
         if(!isset($this->lang->leave->statusList[$status])) return false;
 
         $leave = $this->getByID($id);
+        if(!$leave or $leave->status != 'wait') return false;
 
         $this->dao->update(TABLE_LEAVE)
             ->set('status')->eq($status)

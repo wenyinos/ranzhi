@@ -39,6 +39,7 @@ class opportunity extends control
     {
         if($_POST)
         {
+            $this->loadModel('common', 'sys')->checkPrivByCustomer($this->post->customer, 'edit');
             $id = $this->opportunity->create();
             if(dao::isError()) $this->send(array('result' => 'fail', 'message' => dao::getError()));
 
@@ -53,6 +54,10 @@ class opportunity extends control
 
     public function edit($id)
     {
+        $opportunity = $this->opportunity->getByID($id);
+        if(!$opportunity) $this->send(array('result' => 'fail', 'message' => $this->lang->fail));
+        $this->loadModel('common', 'sys')->checkPrivByCustomer($opportunity->customer, 'edit');
+
         if($_POST)
         {
             $changes = $this->opportunity->update($id);
@@ -70,8 +75,12 @@ class opportunity extends control
 
     public function view($id)
     {
+        $opportunity = $this->opportunity->getByID($id);
+        if(!$opportunity) $this->send(array('result' => 'fail', 'message' => $this->lang->fail));
+        $this->loadModel('common', 'sys')->checkPrivByCustomer($opportunity->customer);
+
         $this->view->title       = $this->lang->opportunity->view;
-        $this->view->opportunity = $this->opportunity->getByID($id);
+        $this->view->opportunity = $opportunity;
         $this->view->users       = $this->loadModel('user')->getPairs();
 
         $logs = $this->dao->select('*')->from(TABLE_OPPORTUNITYLOG)
@@ -82,6 +91,10 @@ class opportunity extends control
 
     public function move($id, $stage)
     {
+        $opportunity = $this->opportunity->getByID($id);
+        if(!$opportunity) $this->send(array('result' => 'fail', 'message' => $this->lang->fail));
+        $this->loadModel('common', 'sys')->checkPrivByCustomer($opportunity->customer, 'edit');
+
         $this->opportunity->move($id, $stage);
         if(dao::isError()) $this->send(array('result' => 'fail', 'message' => dao::getError()));
         $this->send(array('result' => 'success', 'locate' => inlink('pipeline')));
@@ -89,6 +102,10 @@ class opportunity extends control
 
     public function win($id)
     {
+        $opportunity = $this->opportunity->getByID($id);
+        if(!$opportunity) $this->send(array('result' => 'fail', 'message' => $this->lang->fail));
+        $this->loadModel('common', 'sys')->checkPrivByCustomer($opportunity->customer, 'edit');
+
         $this->opportunity->win($id);
         if(dao::isError()) $this->send(array('result' => 'fail', 'message' => dao::getError()));
         $this->loadModel('action')->create('opportunity', $id, 'Won');
@@ -97,6 +114,10 @@ class opportunity extends control
 
     public function lose($id)
     {
+        $opportunity = $this->opportunity->getByID($id);
+        if(!$opportunity) $this->send(array('result' => 'fail', 'message' => $this->lang->fail));
+        $this->loadModel('common', 'sys')->checkPrivByCustomer($opportunity->customer, 'edit');
+
         $reason = $this->post->lostReason;
         $this->opportunity->lose($id, $reason);
         if(dao::isError()) $this->send(array('result' => 'fail', 'message' => dao::getError()));
@@ -106,6 +127,10 @@ class opportunity extends control
 
     public function delete($id)
     {
+        $opportunity = $this->opportunity->getByID($id);
+        if(!$opportunity) $this->send(array('result' => 'fail', 'message' => $this->lang->fail));
+        $this->loadModel('common', 'sys')->checkPrivByCustomer($opportunity->customer, 'edit');
+
         $this->opportunity->delete(TABLE_OPPORTUNITY, $id);
         if(dao::isError()) $this->send(array('result' => 'fail', 'message' => dao::getError()));
         $this->send(array('result' => 'success', 'locate' => inlink('browse')));

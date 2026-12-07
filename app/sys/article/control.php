@@ -32,6 +32,7 @@ class article extends control
      */
     public function browse($categoryID = 0, $pageID = 1)
     {   
+        $this->loadModel('block', 'sys');
         $this->app->loadClass('pager', $static = true);
         $pager = new pager($recTotal = 0, $recPerPage = 5, $pageID);
 
@@ -168,6 +169,7 @@ class article extends control
      */
     public function view($articleID)
     {
+        $this->loadModel('block', 'sys');
         $article  = $this->article->getByID($articleID);
 
         /* fetch category for display. */

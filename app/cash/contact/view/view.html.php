@@ -20,7 +20,7 @@
   <div class='col-main'>
     <div class='panel'>
       <div class='panel-heading'><strong><?php echo $lang->contact->desc;?></strong></div>
-      <div class='panel-body'><?php echo $contact->desc;?></div>
+      <div class='panel-body'><?php echo validater::filterXSS($contact->desc);?></div>
     </div>
     <?php echo $this->fetch('action', 'history', "objectType=contact&objectID={$contact->id}")?>
     <div class='page-actions'>

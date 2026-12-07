@@ -45,9 +45,10 @@ class searchModel extends model
     public function buildQuery()
     {
         /* Init vars. */
-        $where      = '';
-        $groupItems = $this->config->search->groupItems;
-        $groupAndOr = strtoupper($this->post->groupAndOr);
+        $where        = '';
+        $groupItems   = $this->config->search->groupItems;
+        $searchFields = empty($this->session->searchParams['searchFields']) ? array() : json_decode($this->session->searchParams['searchFields'], true);
+        $groupAndOr   = strtoupper($this->post->groupAndOr);
         if($groupAndOr != 'AND' and $groupAndOr != 'OR') $groupAndOr = 'AND';
 
         for($i = 1; $i <= $groupItems * 2; $i ++)
@@ -72,19 +73,24 @@ class searchModel extends model
             if($andOr != 'AND' and $andOr != 'OR') $andOr = 'AND';
             $where .= " $andOr ";
 
+            /* Validate the field name before it is used in SQL. */
+            $field = $this->post->$fieldName;
+            if(!is_string($field) or !preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*(\.[a-zA-Z_][a-zA-Z0-9_]*)?$/', $field)) continue;
+            if($searchFields and !isset($searchFields[$field])) continue;
+
             /* Set filed name. not use `` if has alias. */
-            if(strpos($this->post->$fieldName, '.') === false)
+            if(strpos($field, '.') === false)
             {
-                $where .= '`' . $this->post->$fieldName . '` ';
+                $where .= '`' . $field . '` ';
             }
-            elseif($this->post->$fieldName == 'contract.productLine')
+            elseif($field == 'contract.productLine')
             {
                 /* Search contracts by product or product line. */
                 $where .= ' id ';
             }
             else
             {
-                $where .= $this->post->$fieldName . ' ';
+                $where .= $field . ' ';
             }
 
             /* Set operator. */

@@ -202,14 +202,14 @@ class depositorModel extends model
     public function check($depositors, $start = '', $end = '')
     {
         $balances = $this->dao->select('*')->from(TABLE_BALANCE)
-            ->where('date')->in("{$start}, {$end}")
+            ->where('date')->in(array($start, $end))
             ->beginif(!empty($depositors))->andWhere('depositor')->in($depositors)->fi()
             ->fetchGroup('depositor', 'date');
 
         $tradeList = $this->dao->select('*')->from(TABLE_TRADE)
             ->where('parent')->eq(0)
-            ->andWhere("`date` > '{$start}'")
-            ->andWhere("`date` <= '{$end}'")
+            ->andWhere('date')->gt($start)
+            ->andWhere('date')->le($end)
             ->beginif($depositors)->andWhere('depositor')->in($depositors)->fi()
             ->fetchGroup('depositor', 'id');
 
@@ -236,25 +236,27 @@ class depositorModel extends model
      */
     public function computeTrades($tradeList, $depositorID)
     {
+        /* Accumulate in cents to avoid float precision errors. */
         $money = 0;
 
         if(isset($tradeList[$depositorID]))
         {
             foreach($tradeList[$depositorID] as $item)
             {
-                if($item->type == 'in')          $money += $item->money;    
-                if($item->type == 'transferin')  $money += $item->money;    
-                if($item->type == 'redeem')      $money += $item->money;    
-                if($item->type == 'loan')        $money += $item->money;    
-                if($item->type == 'out')         $money -= $item->money;    
-                if($item->type == 'transferout') $money -= $item->money;    
-                if($item->type == 'invest')      $money -= $item->money;    
-                if($item->type == 'repay')       $money -= $item->money;    
-                if($item->type == 'interest')    $money -= $item->money;    
+                $value = (int)round($item->money * 100);
+                if($item->type == 'in')          $money += $value;    
+                if($item->type == 'transferin')  $money += $value;    
+                if($item->type == 'redeem')      $money += $value;    
+                if($item->type == 'loan')        $money += $value;    
+                if($item->type == 'out')         $money -= $value;    
+                if($item->type == 'transferout') $money -= $value;    
+                if($item->type == 'invest')      $money -= $value;    
+                if($item->type == 'repay')       $money -= $value;    
+                if($item->type == 'interest')    $money -= $value;    
             }
         }
 
-        return $money;
+        return $money / 100;
     }
 
     /**

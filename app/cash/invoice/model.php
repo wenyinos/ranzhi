@@ -27,7 +27,11 @@ class invoiceModel extends model
             ->add('editedDate', helper::now())
             ->get();
 
-        $invoice->totalAmount = $invoice->amount + $invoice->taxAmount;
+        $amount  = is_numeric($invoice->amount)  ? $invoice->amount  : 0;
+        $taxRate = is_numeric($invoice->taxRate) ? $invoice->taxRate : 0;
+
+        $invoice->taxAmount   = round($amount * $taxRate / 100, 2);
+        $invoice->totalAmount = $amount + $invoice->taxAmount;
 
         $this->dao->insert(TABLE_INVOICE)
             ->data($invoice)
@@ -49,7 +53,11 @@ class invoiceModel extends model
             ->remove('status')
             ->get();
 
-        $invoice->totalAmount = $invoice->amount + $invoice->taxAmount;
+        $amount  = is_numeric($invoice->amount)  ? $invoice->amount  : 0;
+        $taxRate = is_numeric($invoice->taxRate) ? $invoice->taxRate : 0;
+
+        $invoice->taxAmount   = round($amount * $taxRate / 100, 2);
+        $invoice->totalAmount = $amount + $invoice->taxAmount;
 
         $this->dao->update(TABLE_INVOICE)
             ->data($invoice)

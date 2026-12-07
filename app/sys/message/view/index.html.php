@@ -23,7 +23,7 @@
           <div class='comment' id="comment<?php echo $message->id?>">
             <div class='avatar'><div class='avatar-empty icon-user'></div></div>
             <div class='content'>
-              <div class='text'><span class='author'><strong><?php echo $message->from . $lang->colon;?></strong></span> &nbsp;<?php echo nl2br($message->content);?></div>
+              <div class='text'><span class='author'><strong><?php echo $message->from . $lang->colon;?></strong></span> &nbsp;<?php echo nl2br(validater::filterXSS($message->content));?></div>
               <div class='actions text-muted small'><?php echo $lang->comment->commentAt . ' ' . $message->date;?></div>
             </div>
             <?php if(!empty($replies[$message->id])):?>
@@ -32,7 +32,7 @@
                 <div class='comment'>
                   <div class='avatar'><div class='avatar-empty icon-user'></div></div>
                   <div class='content'>
-                    <div class='text'><span class='author'><strong><?php echo $reply->from . $lang->colon;?></strong></span> &nbsp;<?php echo nl2br($reply->content);?></div>
+                    <div class='text'><span class='author'><strong><?php echo $reply->from . $lang->colon;?></strong></span> &nbsp;<?php echo nl2br(validater::filterXSS($reply->content));?></div>
                     <div class='actions text-muted small'><?php echo $lang->comment->replyAt . ' ' . $reply->date;?></div>
                   </div>
                 </div>
@@ -103,6 +103,6 @@
       </div>
     </div>
   </div>
-  <div class='col-md-3'></div>
+  <div class='col-md-3'><?php $this->block->printRegion(array(), 'message_index', 'side');?></div>
 </div>
 <?php include '../../common/view/footer.html.php';?>

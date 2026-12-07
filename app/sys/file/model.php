@@ -240,7 +240,7 @@ class fileModel extends model
     {
         $extension = strtolower(trim(pathinfo($filename, PATHINFO_EXTENSION)));
         if(empty($extension) or !preg_match('/^[a-z0-9]+$/', $extension) or strlen($extension) > 5) return 'txt';
-        if(strpos($this->config->file->dangers, $extension) !== false) return 'txt';
+        if(in_array($extension, explode(',', $this->config->file->dangers))) return 'txt';
         return $extension;
     }
 

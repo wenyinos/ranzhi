@@ -10,7 +10,7 @@
           <span class='label label-default'><?php echo $lang->followup->typeList[$f->type];?></span>
         </div>
         <div style='margin-left:90px;'>
-          <div><?php echo nl2br($f->content);?></div>
+          <div><?php echo nl2br(validater::filterXSS($f->content));?></div>
           <small class='text-muted'><?php echo $f->operator . ' · ' . $f->operatedDate;?></small>
           <?php if($f->nextDate):?>
           <br/><small class='text-warning'>下次跟进: <?php echo $f->nextDate . ' ' . $f->nextPlan;?></small>

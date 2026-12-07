@@ -660,7 +660,7 @@ class attend extends control
                 $stat[$trip->createdBy]->{$trip->type} += $tripDays; 
 
                 /* Update actual and absentDates. */
-                $dates = range(strtotime($trip->begin), strtotime($trip->end), 86400);
+                $dates = $this->getDates($trip->begin, $trip->end);
                 foreach($dates as $datetime)
                 {
                     $date = date('Y-m-d', $datetime);
@@ -684,7 +684,7 @@ class attend extends control
                 }
 
                 /* Update absentDates. */
-                $dates = range(strtotime($leave->begin), strtotime($leave->end), 86400);
+                $dates = $this->getDates($leave->begin, $leave->end);
                 foreach($dates as $datetime)
                 {
                     $date = date('Y-m-d', $datetime);
@@ -744,7 +744,7 @@ class attend extends control
                 $stat[$lieu->createdBy]->lieu   += $lieuDays;
 
                 /* Update actual and absentDates. */
-                $dates = range(strtotime($lieu->begin), strtotime($lieu->end), 86400);
+                $dates = $this->getDates($lieu->begin, $lieu->end);
                 foreach($dates as $datetime)
                 {
                     $date = date('Y-m-d', $datetime);
@@ -760,8 +760,7 @@ class attend extends control
             }
         }
 
-        $monthList = $this->attend->getAllMonth($type = 'stat');
-        $yearList  = array_keys($monthList);
+        $monthList = $this->attend->getAllMonth($type = 'stat');        $yearList  = array_keys($monthList);
 
         $this->view->title        = $this->lang->attend->stat;
         $this->view->mode         = $mode;
@@ -1026,5 +1025,24 @@ class attend extends control
 
         $readers = isset($this->config->attend->readers->$today) ? $this->config->attend->readers->$today . ',' . $this->app->user->account : $this->app->user->account;
         $this->loadModel('setting')->setItem("system.oa.attend.readers.{$today}", $readers);
+    }
+
+    /**
+     * Get date timestamps between two dates.
+     * 
+     * @param  string $begin 
+     * @param  string $end 
+     * @access protected
+     * @return array
+     */
+    protected function getDates($begin, $end)
+    {
+        $dates     = array();
+        $beginTime = strtotime($begin);
+        $endTime   = strtotime($end);
+        if($beginTime === false or $endTime === false or $endTime < $beginTime) return $dates;
+
+        for($time = $beginTime; $time <= $endTime; $time = strtotime('+1 day', $time)) $dates[] = $time;
+        return $dates;
     }
 }

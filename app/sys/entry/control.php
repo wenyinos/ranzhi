@@ -335,29 +335,6 @@ class entry extends control
     }
 
     /**
-     * Sort entries.
-     * 
-     * @access public
-     * @return void
-     */
-    public function sort()
-    {
-        if(!empty($_POST))
-        {
-            if(!$this->post->name)  die(js::alert($this->lang->entry->error->name));
-            if(!$this->post->ip)    die(js::alert($this->lang->entry->error->ip));
-
-            $this->entry->updateEntry($code);
-            if(dao::isError()) die(js::error(dao::getError()));
-            $this->send(array('result' => 'success', 'locate'=>inlink('admin')));
-        }
-
-        $this->view->title   = $this->lang->entry->common . $this->lang->colon . $this->lang->entry->sort;
-        $this->view->entries = $this->entry->getEntries();
-        $this->display();
-    }
-
-    /**
      * Delete entry.
      * 
      * @param  string $code 
@@ -547,7 +524,7 @@ class entry extends control
                 $allEntries->{$id}->order = $order * 10;
             }
             $this->loadModel('setting')->setItem("{$this->app->user->account}.sys.common.customApp", json_encode($allEntries));
-            if(dao::isError()) $this->send(array('result' => 'fael', 'message' => dao::getError()));
+            if(dao::isError()) $this->send(array('result' => 'fail', 'message' => dao::getError()));
         }
         $this->send(array('result' => 'success', 'message' => $this->lang->saveSuccess));
     }
@@ -578,7 +555,7 @@ class entry extends control
             if(!$visible) unset($allEntries->{$id}->visible);
 
             $this->loadModel('setting')->setItem("{$this->app->user->account}.sys.common.customApp", json_encode($allEntries));
-            if(dao::isError()) $this->send(array('result' => 'fael', 'message' => dao::getError()));
+            if(dao::isError()) $this->send(array('result' => 'fail', 'message' => dao::getError()));
         }
         $this->send(array('result' => 'success', 'message' => $this->lang->saveSuccess));
     }

@@ -47,6 +47,14 @@ class address extends control
      */
     public function create($objectType, $objectID)
     {
+        $customerID = $objectType == 'customer' ? $objectID : 0;
+        if($objectType == 'contact')
+        {
+            $contact    = $this->loadModel('contact', 'crm')->getByID($objectID);
+            $customerID = isset($contact->customer) ? $contact->customer : 0;
+        }
+        $this->loadModel('common', 'sys')->checkPrivByCustomer(empty($customerID) ? '0' : $customerID, 'edit');
+
         if($_POST)
         {
             $this->address->create($objectType, $objectID);
@@ -81,6 +89,8 @@ class address extends control
     public function edit($addressID)
     {
         $address = $this->address->getByID($addressID);
+        if(!$address or empty($this->address->getAddressesSawByMe('edit', array($addressID)))) $this->send(array('result' => 'fail', 'message' => $this->lang->fail));
+
         if($_POST)
         {
             $changes = $this->address->update($addressID);
@@ -118,6 +128,7 @@ class address extends control
     public function delete($addressID)
     {
         $address = $this->address->getByID($addressID);
+        if(!$address or empty($this->address->getAddressesSawByMe('edit', array($addressID)))) $this->send(array('result' => 'fail', 'message' => $this->lang->fail));
 
         $this->address->delete($addressID);
         if(dao::isError()) $this->send(array('result' => 'fail', 'message' => dao::getError()));

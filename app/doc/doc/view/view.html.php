@@ -71,7 +71,7 @@
             <td class='content'></td>
           </tr>
           <tr>
-            <td colspan='2' class='content'><?php echo $doc->content;?></td>
+            <td colspan='2' class='content'><?php echo validater::filterXSS($doc->content);?></td>
           </tr>
           <?php endif;?>
           <?php if($doc->files):?>

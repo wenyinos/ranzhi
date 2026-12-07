@@ -434,17 +434,6 @@ class docModel extends model
             if(!empty($docContent->files) && strpos(",$docContent->files,", ",$file->id,") !== false) $docFiles[$file->id] = $file;
         }
 
-        /* Check file change. */
-        if($version == $doc->version and ((empty($docContent->files) and $docFiles) or (!empty($docContent->files) and count(explode(',', trim($docContent->files, ','))) != count($docFiles))))
-        {
-            unset($docContent->id);
-            $doc->version        += 1;
-            $docContent->version  = $doc->version;
-            $docContent->files    = join(',', array_keys($docFiles));
-            $this->dao->insert(TABLE_DOCCONTENT)->data($docContent)->exec();
-            $this->dao->update(TABLE_DOC)->set('version')->eq($doc->version)->where('id')->eq($doc->id)->exec();
-        }
-
         $doc->title       = isset($docContent->title)   ? $docContent->title  : '';
         $doc->digest      = isset($docContent->digest)  ? $docContent->digest  : '';
         $doc->content     = isset($docContent->content) ? $docContent->content : '';

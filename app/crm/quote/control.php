@@ -23,6 +23,7 @@ class quote extends control
     {
         if($_POST)
         {
+            $this->loadModel('common', 'sys')->checkPrivByCustomer($this->post->customer, 'edit');
             $quoteID = $this->quote->create();
             if(dao::isError()) $this->send(array('result' => 'fail', 'message' => dao::getError()));
 
@@ -38,6 +39,10 @@ class quote extends control
 
     public function edit($quoteID)
     {
+        $quote = $this->quote->getByID($quoteID);
+        if(!$quote) $this->send(array('result' => 'fail', 'message' => $this->lang->fail));
+        $this->loadModel('common', 'sys')->checkPrivByCustomer($quote->customer, 'edit');
+
         if($_POST)
         {
             $changes = $this->quote->update($quoteID);
@@ -56,13 +61,21 @@ class quote extends control
 
     public function view($quoteID)
     {
+        $quote = $this->quote->getByID($quoteID);
+        if(!$quote) $this->send(array('result' => 'fail', 'message' => $this->lang->fail));
+        $this->loadModel('common', 'sys')->checkPrivByCustomer($quote->customer);
+
         $this->view->title = $this->lang->quote->view;
-        $this->view->quote = $this->quote->getByID($quoteID);
+        $this->view->quote = $quote;
         $this->display();
     }
 
     public function sendQuote($quoteID)
     {
+        $quote = $this->quote->getByID($quoteID);
+        if(!$quote) $this->send(array('result' => 'fail', 'message' => $this->lang->fail));
+        $this->loadModel('common', 'sys')->checkPrivByCustomer($quote->customer, 'edit');
+
         $this->quote->sendQuote($quoteID);
         if(dao::isError()) $this->send(array('result' => 'fail', 'message' => dao::getError()));
         $this->send(array('result' => 'success', 'locate' => inlink('browse')));
@@ -70,6 +83,10 @@ class quote extends control
 
     public function accept($quoteID)
     {
+        $quote = $this->quote->getByID($quoteID);
+        if(!$quote) $this->send(array('result' => 'fail', 'message' => $this->lang->fail));
+        $this->loadModel('common', 'sys')->checkPrivByCustomer($quote->customer, 'edit');
+
         $this->quote->accept($quoteID);
         if(dao::isError()) $this->send(array('result' => 'fail', 'message' => dao::getError()));
         $this->send(array('result' => 'success', 'locate' => inlink('browse')));
@@ -77,6 +94,10 @@ class quote extends control
 
     public function reject($quoteID)
     {
+        $quote = $this->quote->getByID($quoteID);
+        if(!$quote) $this->send(array('result' => 'fail', 'message' => $this->lang->fail));
+        $this->loadModel('common', 'sys')->checkPrivByCustomer($quote->customer, 'edit');
+
         $this->quote->reject($quoteID);
         if(dao::isError()) $this->send(array('result' => 'fail', 'message' => dao::getError()));
         $this->send(array('result' => 'success', 'locate' => inlink('browse')));
@@ -84,6 +105,10 @@ class quote extends control
 
     public function delete($quoteID)
     {
+        $quote = $this->quote->getByID($quoteID);
+        if(!$quote) $this->send(array('result' => 'fail', 'message' => $this->lang->fail));
+        $this->loadModel('common', 'sys')->checkPrivByCustomer($quote->customer, 'edit');
+
         $this->quote->delete(TABLE_QUOTE, $quoteID);
         $this->dao->delete()->from(TABLE_QUOTEITEM)->where('quote')->eq($quoteID)->exec();
         if(dao::isError()) $this->send(array('result' => 'fail', 'message' => dao::getError()));

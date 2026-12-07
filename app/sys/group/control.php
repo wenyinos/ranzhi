@@ -33,8 +33,9 @@ class group extends control
     public function browse($companyID = 0)
     {
         $groups = $this->group->getList($companyID);
-        $groupUsers = array();
-        foreach($groups as $group) $groupUsers[$group->id] = $this->group->getUserPairs($group->id);
+        $groupIDList = array();
+        foreach($groups as $group) $groupIDList[] = $group->id;
+        $groupUsers = $this->group->getUserPairsByGroups($groupIDList);
 
         $this->view->title      = $this->lang->group->browse;
         $this->view->groups     = $groups;

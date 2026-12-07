@@ -448,11 +448,17 @@ class tradeModel extends model
         $depositorList = $this->loadModel('depositor', 'cash')->getList();
 
         $this->loadModel('action');
+        $this->dao->begin();
+        $skipped = 0;
         /* Get data. */
         foreach($this->post->type as $key => $type)
         {
             if(empty($type)) break;
-            if(!$this->post->money[$key]) continue;
+            if(!$this->post->money[$key])
+            {
+                $skipped++;
+                continue;
+            }
 
             $depositor = $this->post->depositor[$key] == 'ditto' ? $depositor : $this->post->depositor[$key];
             $category  = $this->post->category[$key]  == 'ditto' ? $category : $this->post->category[$key];
@@ -488,10 +494,18 @@ class tradeModel extends model
             $trades[$key] = $trade;
         }
 
-        if(empty($trades)) return array('result' => 'fail');
+        if(empty($trades))
+        {
+            $this->dao->rollBack();
+            return array('result' => 'fail');
+        }
 
         $errors = $this->batchCheck($trades);
-        if(!empty($errors)) return array('result' => 'fail', 'message' => $errors);
+        if(!empty($errors))
+        {
+            $this->dao->rollBack();
+            return array('result' => 'fail', 'message' => $errors);
+        }
 
         foreach($trades as $trade)
         {
@@ -500,7 +514,15 @@ class tradeModel extends model
             if(!dao::isError()) $this->action->create('trade', $tradeID, 'Created');
         }
 
-        if(!dao::isError()) return array('result' => 'success', 'message' => $this->lang->saveSuccess, 'locate' => inlink('browse'));
+        if(!dao::isError())
+        {
+            $this->dao->commit();
+            $message = $this->lang->saveSuccess;
+            if($skipped) $message .= sprintf($this->lang->trade->skipZero, $skipped);
+            return array('result' => 'success', 'message' => $message, 'locate' => inlink('browse'));
+        }
+
+        $this->dao->rollBack();
         return array('result' => 'fail', 'message' => dao::getError());
     }
 
@@ -546,12 +568,19 @@ class tradeModel extends model
         $errors = $this->batchCheck($trades);
         if(!empty($errors)) return array('result' => 'fail', 'message' => $errors);
 
+        $this->dao->begin();
         $tradeIDList = array();
         foreach($trades as $tradeID => $trade)
         {
             $this->dao->update(TABLE_TRADE)->data($trade, $skip = 'createTrader,traderName,createCustomer')->where('id')->eq($tradeID)->autoCheck()->exec();
         }
-        if(!dao::isError()) return array('result' => 'success', 'message' => $this->lang->saveSuccess, 'locate' => inlink('browse'));
+        if(!dao::isError())
+        {
+            $this->dao->commit();
+            return array('result' => 'success', 'message' => $this->lang->saveSuccess, 'locate' => inlink('browse'));
+        }
+
+        $this->dao->rollBack();
         return array('result' => 'fail', 'message' => dao::getError());
     }
 
@@ -570,7 +599,7 @@ class tradeModel extends model
         foreach($trades as $key => $trade)
         {
             $item = $this->lang->trade->money; 
-            if(empty($trade->money) or !validater::checkFloat($trade->money)) $errors["money" . $key] = sprintf($this->lang->error->notempty, $item) . sprintf($this->lang->error->float, $item);
+            if(empty($trade->money) or !validater::checkFloat($trade->money) or $trade->money <= 0) $errors["money" . $key] = sprintf($this->lang->error->notempty, $item) . sprintf($this->lang->error->float, $item);
 
             $item = $this->lang->trade->handlers;
             if(empty($trade->handlers)) $errors['handlers'. $key] = sprintf($this->lang->error->notempty, $item);
@@ -669,6 +698,7 @@ class tradeModel extends model
         $depositor = $this->loadModel('depositor', 'cash')->getByID($depositorID);
 
         $this->loadModel('action');
+        $this->dao->begin();
 
         $newCustomer = array();
         $newTrader   = array();
@@ -759,10 +789,18 @@ class tradeModel extends model
             $trades[$key] = $trade;
         }
 
-        if(empty($trades)) return array('result' => 'fail');
+        if(empty($trades))
+        {
+            $this->dao->rollBack();
+            return array('result' => 'fail');
+        }
 
         $errors = $this->batchCheck($trades);
-        if(!empty($errors)) return array('result' => 'fail', 'message' => $errors);
+        if(!empty($errors))
+        {
+            $this->dao->rollBack();
+            return array('result' => 'fail', 'message' => $errors);
+        }
 
         $tradeIDList = array();
         foreach($trades as $trade)
@@ -770,7 +808,13 @@ class tradeModel extends model
             $this->dao->insert(TABLE_TRADE)->data($trade, $skip = 'createTrader,traderName,createCustomer,customerName')->autoCheck()->exec();
         }
 
-        if(!dao::isError()) return array('result' => 'success', 'message' => $this->lang->saveSuccess, 'locate' => inlink('browse'));
+        if(!dao::isError())
+        {
+            $this->dao->commit();
+            return array('result' => 'success', 'message' => $this->lang->saveSuccess, 'locate' => inlink('browse'));
+        }
+
+        $this->dao->rollBack();
         return array('result' => 'fail', 'message' => dao::getError());
     }
 
@@ -786,10 +830,12 @@ class tradeModel extends model
 
         $receiptDepositor = $this->loadModel('depositor', 'cash')->getByID($this->post->receipt);
         $paymentDepositor = $this->loadModel('depositor', 'cash')->getByID($this->post->payment);
+        if(!$receiptDepositor or !$paymentDepositor) return array('result' => 'fail', 'message' => $this->lang->fail);
 
         $diffCurrency = $receiptDepositor->currency != $paymentDepositor->currency;
 
         $now = helper::now();
+        $this->dao->begin();
 
         $payment = fixer::input('post')
             ->add('type', 'transferout')
@@ -815,7 +861,11 @@ class tradeModel extends model
             ->checkIF(!$diffCurrency, 'money', 'notempty')
             ->exec();
 
-        if(dao::isError()) return array('result' => 'fail', 'message' => dao::getError());
+        if(dao::isError())
+        {
+            $this->dao->rollBack();
+            return array('result' => 'fail', 'message' => dao::getError());
+        }
 
         $paymentID = $this->dao->lastInsertID();
         $this->loadModel('action')->create('trade', $paymentID, 'Created');
@@ -834,7 +884,11 @@ class tradeModel extends model
             ->checkIF(!$diffCurrency, 'money', 'notempty')
             ->exec();
 
-        if(dao::isError()) return array('result' => 'fail', 'message' => dao::getError());
+        if(dao::isError())
+        {
+            $this->dao->rollBack();
+            return array('result' => 'fail', 'message' => dao::getError());
+        }
 
         $receiptID = $this->dao->lastInsertID();
         $this->loadModel('action')->create('trade', $receiptID, 'Created');
@@ -849,12 +903,17 @@ class tradeModel extends model
             if($diffCurrency) $fee->desc = sprintf($this->lang->trade->feeDesc, $fee->date, $paymentDepositor->abbr, $receiptDepositor->abbr);
 
             $this->dao->insert(TABLE_TRADE)->data($fee, $skip = 'receipt, payment, fee, transferIn, transferOut')->exec();
-            if(dao::isError()) return array('result' => 'fail', 'message' => dao::getError());
+            if(dao::isError())
+            {
+                $this->dao->rollBack();
+                return array('result' => 'fail', 'message' => dao::getError());
+            }
 
             $feeID = $this->dao->lastInsertID();
             $this->loadModel('action')->create('trade', $feeID, 'Created');
         }
 
+        $this->dao->commit();
         return array('result' => 'success', 'message' => $this->lang->saveSuccess, 'locate' => inlink('browse', 'mode=transfer'));
     }
 
@@ -1051,6 +1110,7 @@ class tradeModel extends model
         $trade->category    = 0;
         $trade->handlers    = '';
 
+        $this->dao->begin();
         $this->dao->delete()->from(TABLE_TRADE)->where('parent')->eq($tradeID)->exec();
 
         foreach($this->post->money as $key => $money)
@@ -1065,7 +1125,14 @@ class tradeModel extends model
             $this->dao->insert(TABLE_TRADE)->data($trade, 'id,files')->exec();
         }
 
-        return !dao::isError();
+        if(!dao::isError())
+        {
+            $this->dao->commit();
+            return true;
+        }
+
+        $this->dao->rollBack();
+        return false;
     }
 
     /**

@@ -674,13 +674,17 @@ EOT;
             ->andWhere('date')->lt(helper::today())
             ->orWhere('date')->eq(date("Y-m-d"))
             ->fetchAll('id');
+        if(empty($attends)) return true;
 
-        foreach($attends as $attend)
-        {
-            $status = $this->computeStatus($attend);
-            $this->dao->update(TABLE_ATTEND)->set('status')->eq($status)->where('id')->eq($attend->id)->exec();
-        }
-        return true;
+        $cases = array();
+        foreach($attends as $attend) $cases[$attend->id] = $this->computeStatus($attend);
+
+        $sql = "UPDATE " . TABLE_ATTEND . " SET `status` = CASE `id` ";
+        foreach($cases as $id => $status) $sql .= "WHEN " . (int)$id . " THEN " . $this->dbh->quote($status) . " ";
+        $sql .= "END WHERE `id` IN (" . join(',', array_keys($cases)) . ")";
+        $this->dao->query($sql);
+
+        return !dao::isError();
     }
 
     /**

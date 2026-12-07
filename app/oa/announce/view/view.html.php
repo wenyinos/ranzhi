@@ -20,7 +20,7 @@
       <dd><span data-toggle='tooltip' data-placement='top' data-original-title='<?php printf($lang->article->lblViews, $announce->views);?>'><i class='icon-eye-open icon-large'></i> <?php echo $announce->views;?></span></dd>
     </dl>
   </header>
-  <section class='announce-content'><?php echo $announce->content;?></section>
+  <section class='announce-content'><?php echo validater::filterXSS($announce->content);?></section>
   <footer>
     <div class='row'>
       <div class='col-xs-12 col-md-12'><strong><?php printf($lang->article->lblReaders, count($readers));?></strong></div>

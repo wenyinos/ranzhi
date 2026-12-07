@@ -86,7 +86,9 @@ class commonModel extends model
         if(!defined('SESSION_STARTED'))
         {
             $sessionName = $this->config->sessionVar;
-            if(isset($_GET[$sessionName])) session_id($_GET[$sessionName]);
+            ini_set('session.cookie_httponly', 1);
+            ini_set('session.cookie_samesite', 'Lax');
+            if(!empty($_SERVER['HTTPS']) and strtolower($_SERVER['HTTPS']) != 'off') ini_set('session.cookie_secure', 1);
             session_name($sessionName);
             session_start();
             define('SESSION_STARTED', true);
@@ -101,6 +103,8 @@ class commonModel extends model
      */
     public function checkPriv()
     {
+        if(!$this->checkCSRF()) die('Invalid request.');
+
         if(!empty($this->config->group->unUpdatedAccounts) and strpos($this->config->group->unUpdatedAccounts, $this->app->user->account) !== false)
         {
             $user = $this->app->user;
@@ -212,6 +216,9 @@ class commonModel extends model
         /* The ip is same as ip in white list. */
         if($ip == $ipWhiteList) return true;
 
+        /* IPv6 addresses are only supported as exact match in the white list. */
+        if(filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) return false;
+
         /* If the ip in white list is like 192.168.1.1-192.168.1.10. */
         if(strpos($ipWhiteList, '-') !== false)
         {
@@ -296,6 +303,29 @@ class commonModel extends model
         }
         $denyLink = helper::createLink('user', 'deny', $vars);
         die(js::locate($denyLink));
+    }
+
+    /**
+     * Check cross site request forgery by Origin/Referer.
+     * 
+     * @access public
+     * @return bool
+     */
+    public function checkCSRF()
+    {
+        $method = isset($_SERVER['REQUEST_METHOD']) ? strtoupper($_SERVER['REQUEST_METHOD']) : 'GET';
+        if($method == 'GET' or $method == 'HEAD' or $method == 'OPTIONS') return true;
+
+        $referer = '';
+        if(!empty($_SERVER['HTTP_ORIGIN']))      $referer = $_SERVER['HTTP_ORIGIN'];
+        elseif(!empty($_SERVER['HTTP_REFERER'])) $referer = $_SERVER['HTTP_REFERER'];
+        if($referer === '') return true;
+
+        $host = parse_url($referer, PHP_URL_HOST);
+        if($host === null or $host === false) return true;
+
+        $serverHost = preg_replace('/:\d+$/', '', (string)$_SERVER['HTTP_HOST']);
+        return strcasecmp($host, $serverHost) === 0;
     }
 
     /** 
@@ -1414,6 +1444,7 @@ class commonModel extends model
         {
             return $lang->error->noCurlExt;
         }
+        if(!preg_match('/^https?:\/\//i', (string)$url)) return '';
 
         $ci = curl_init();
         curl_setopt($ci, CURLOPT_HTTP_VERSION, CURL_HTTP_VERSION_1_0);
@@ -1422,7 +1453,8 @@ class commonModel extends model
         curl_setopt($ci, CURLOPT_TIMEOUT, 30);
         curl_setopt($ci, CURLOPT_RETURNTRANSFER, TRUE);
         curl_setopt($ci, CURLOPT_ENCODING, "");
-        curl_setopt($ci, CURLOPT_SSL_VERIFYPEER, FALSE);
+        curl_setopt($ci, CURLOPT_SSL_VERIFYPEER, TRUE);
+        curl_setopt($ci, CURLOPT_SSL_VERIFYHOST, 2);
         curl_setopt($ci, CURLOPT_HEADER, FALSE);
 
         $headers[] = "API-RemoteIP: " . $_SERVER['REMOTE_ADDR'];
@@ -1460,7 +1492,11 @@ class commonModel extends model
 
         fwrite($fh, date('Ymd H:i:s') . ": " . $app->getURI() . "\n");
         fwrite($fh, "url:    " . $url . "\n");
-        fwrite($fh, "results:" . print_r($results, true));
+
+        /* Mask credentials in the response before writing it to the log. */
+        $results = is_string($results) ? $results : print_r($results, true);
+        $results = preg_replace('/((?:password|token|authcode|key)[\s]*[=:][\s]*)[^\s&,;"\']+/i', '$1***', $results);
+        fwrite($fh, "results:" . $results);
         fwrite($fh, "\n");
         fclose($fh);
     }

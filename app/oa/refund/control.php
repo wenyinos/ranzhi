@@ -227,6 +227,16 @@ class refund extends control
     public function view($refundID = 0, $mode = '')
     {
         $refund = $this->refund->getByID($refundID);
+        if(!$refund) $this->send(array('result' => 'fail', 'message' => $this->lang->fail));
+
+        $account = $this->app->user->account;
+        $canView = $refund->createdBy == $account or $refund->firstReviewer == $account or $refund->secondReviewer == $account or $refund->refundBy == $account or $this->app->user->admin == 'super';
+        if(!$canView)
+        {
+            $createdUser = $this->loadModel('user')->getByAccount($refund->createdBy);
+            $dept        = $createdUser ? $this->loadModel('tree')->getByID($createdUser->dept) : false;
+            if(empty($dept) or strpos(",{$dept->moderators},", ",{$account},") === false) $this->send(array('result' => 'fail', 'message' => $this->lang->refund->denied));
+        }
 
         $this->view->title        = $this->lang->refund->view;
         $this->view->refund       = $refund;
@@ -395,7 +405,7 @@ class refund extends control
      */
     public function reimburse($refundID)
     {
-        $this->refund->reimburse($refundID);
+        if(!$this->refund->reimburse($refundID)) $this->send(array('result' => 'fail', 'message' => $this->lang->fail));
         if(dao::isError()) $this->send(array('result' => 'fail', 'message' => dao::getError()));
             
         /* send email. */

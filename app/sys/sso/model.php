@@ -18,11 +18,32 @@ class ssoModel extends model
      * @access public
      * @return bool | object 
      */
-    public function identify($code, $account, $authcode)
+    public function identify($code, $account, $authcode, $token = '')
     {
         if(!$this->checkIP($code)) return false;
+        if(!$account or !$authcode) return false;
+
+        $entry = $this->loadModel('entry')->getByCode($code);
+        if(!$entry) return false;
+
+        /* New protocol: random token signed with the entry key. */
+        if($token)
+        {
+            $expected = hash_hmac('sha256', $account . $token, $entry->key);
+            if(!hash_equals($expected, $authcode)) return false;
+
+            $sso = $this->dao->select('*')->from(TABLE_SSO)
+                ->where('token')->eq($token)
+                ->andWhere('time')->gt(date('Y-m-d H:i:s', strtotime('-2 hour')))
+                ->fetch();
+            if(!$sso) return false;
+
+            return $this->dao->select('*')->from(TABLE_USER)->where('account')->eq($account)->fetch();
+        }
+
+        /* Legacy protocol: md5(password hash . key). */
         $key = $this->getAppKey($code);
-        if(!$account or !$authcode or !$key) return false;
+        if(!$key) return false;
   
         $user = $this->dao->select('*')->from(TABLE_USER)->where('account')->eq($account)->fetch();
         if($user)
@@ -98,7 +119,7 @@ class ssoModel extends model
         $data->sid   = $sid;
         $data->entry = $entryID;
         $data->time  = helper::now();
-        $data->token = md5($sid . $entryID . helper::now());
+        $data->token = bin2hex(random_bytes(16));
         $this->dao->delete()->from(TABLE_SSO)->where('sid')->eq($sid)->andWhere('entry')->eq($entryID)->exec();
         /* Delete the overdue token. */
         $this->dao->delete()->from(TABLE_SSO)->where('time')->lt(date('Y-m-d H:i:s', strtotime("-2 hour")))->exec();

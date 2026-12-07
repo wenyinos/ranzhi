@@ -213,7 +213,7 @@ class contact extends control
         foreach($options as $value => $text)
         {
             $selected = $value == $current ? 'selected' : '';
-            echo "<option value='{$value}' {$selected}>{$text}</option>";
+            echo "<option value='{$value}' {$selected}>" . htmlspecialchars((string)$text) . "</option>";
         }
         exit;
     }
@@ -341,7 +341,7 @@ END:VCARD";
                 $contact->createdDate   = substr($contact->createdDate, 0, 10);
                 $contact->editedDate    = substr($contact->editedDate, 0, 10);
                 $contact->contactedDate = substr($contact->contactedDate, 0, 10);
-                $contact->nextDate      = substr($contact->contactedDate, 0, 10);
+                $contact->nextDate      = substr($contact->nextDate, 0, 10);
 
                 if(isset($contact->resume))  $contact->resume  = join("; \n", $contact->resume);
                 if(isset($contact->address)) $contact->address = join("; \n", $contact->address);

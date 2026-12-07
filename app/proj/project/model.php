@@ -688,7 +688,7 @@ class projectModel extends model
     public function checkPriv($projectID)
     {
         if($this->app->user->admin == 'super') return true;
-        if($this->app->getModuleName() == 'project' and strpos('edit, member, finish, suspend,delete', $this->app->getMethodName()) !== false)
+        if($this->app->getModuleName() == 'project' and in_array($this->app->getMethodName(), array('edit', 'member', 'finish', 'suspend', 'delete', 'activate')))
         {
             $project = $this->getByID($projectID);
             if(!$this->hasActionPriv($project)) return false;
@@ -718,7 +718,7 @@ class projectModel extends model
             }
         }
 
-        return in_array($this->app->user->account, (array)$projects[$projectID]->accountList);
+        return isset($projects[$projectID]) ? in_array($this->app->user->account, (array)$projects[$projectID]->accountList) : false;
     }
 
     /**

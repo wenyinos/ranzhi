@@ -120,12 +120,18 @@ class balanceModel extends model
             ->removeIF($this->post->type == 'cash', 'public')
             ->get();
 
+        $this->dao->begin();
         $this->dao->delete()->from(TABLE_BALANCE)->where('depositor')->eq($balance->depositor)->andWhere('date')->eq($balance->date)->andWhere('id')->ne($balanceID)->exec();
 
         $this->dao->update(TABLE_BALANCE)->data($balance)->autoCheck()->where('id')->eq($balanceID)->exec();
 
-        if(!dao::isError()) return commonModel::createChanges($oldBalance, $balance);
+        if(!dao::isError())
+        {
+            $this->dao->commit();
+            return commonModel::createChanges($oldBalance, $balance);
+        }
 
+        $this->dao->rollBack();
         return false;
     }
 

@@ -37,6 +37,7 @@ class contactModel extends model
             if(empty($customerIdList)) return null;
 
             $resume = $this->dao->select('`customer`, `maker`, `title`, `dept`, `join`, `left`')->from(TABLE_RESUME)->where('id')->eq($contact->resume)->andWhere('customer')->in($customerIdList)->fetch();
+            if(!$resume) return $contact;
 
             $contact->customer = $resume->customer;
             $contact->maker    = $resume->maker;

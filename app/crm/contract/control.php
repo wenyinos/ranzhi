@@ -92,6 +92,9 @@ class contract extends control
      */
     public function create($customerID = 0, $orderID = 0)
     {
+        $customerID = (int)$customerID;
+        $orderID    = (int)$orderID;
+
         if($_POST)
         {
             $contractID = $this->contract->create();
@@ -535,8 +538,10 @@ class contract extends control
         echo "<option value=''></option>";
         foreach($contractList as $id => $contract) 
         {
-            $date = date('Y-m-d', strtotime($contract->createdDate));
-            echo "<option value='{$id}' data-amount='{$contract->amount}'>{$contract->name}({$contract->amount}  {$date})</option>";
+            $date   = date('Y-m-d', strtotime($contract->createdDate));
+            $name   = htmlspecialchars($contract->name);
+            $amount = htmlspecialchars((string)$contract->amount);
+            echo "<option value='{$id}' data-amount='{$amount}'>{$name}({$amount}  {$date})</option>";
         }
         exit;
     }
@@ -588,7 +593,7 @@ class contract extends control
             $contacts     = $this->loadModel('contact', 'crm')->getPairs();
             $relatedFiles = $this->dao->select('id, objectID, pathname, title')->from(TABLE_FILE)->where('objectType')->eq('contract')->andWhere('objectID')->in(@array_keys($contracts))->fetchGroup('objectID');
 
-            $contractOrderList = $this->dao->select('*')->from(TABLE_CONTRACTORDER)->fetchGroup('contract');
+            $contractOrderList = $this->dao->select('*')->from(TABLE_CONTRACTORDER)->where('contract')->in(array_keys($contracts))->fetchGroup('contract');
             foreach($contracts as $id => $contract)
             {
                 if(isset($contractOrderList[$id]))
@@ -607,7 +612,9 @@ class contract extends control
 
             /* Get related products names. */
             $orderPairs = array();
-            $orders = $this->dao->select('*')->from(TABLE_ORDER)->fetchAll('id');
+            $orderIdList = array();
+            foreach($contractOrderList as $contractOrders) foreach($contractOrders as $contractOrder) $orderIdList[$contractOrder->order] = $contractOrder->order;
+            $orders = empty($orderIdList) ? array() : $this->dao->select('*')->from(TABLE_ORDER)->where('id')->in($orderIdList)->fetchAll('id');
             $this->loadModel('order', 'crm')->setProductsForOrders($orders);
             foreach($orders as $key => $order)
             {
@@ -649,7 +656,7 @@ class contract extends control
                 $contract->finishedDate   = substr($contract->finishedDate, 0, 10);
                 $contract->canceledDate   = substr($contract->canceledDate, 0, 10);
                 $contract->contactedDate  = substr($contract->contactedDate, 0, 10);
-                $contract->nextDate       = substr($contract->contactedDate, 0, 10);
+                $contract->nextDate       = substr($contract->nextDate, 0, 10);
 
                 if($contract->handlers)
                 {

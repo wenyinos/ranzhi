@@ -50,10 +50,11 @@ class blog extends control
         $category   = $this->loadModel('tree')->getByID($categoryID, 'blog');
         $categoryID = is_numeric($categoryID) ? $categoryID : $category->id;
 
-        $where = '';
-        if($author) $where .= "author = '{$author}'";
-        if($tag)    $where .= "concat(',', keywords, ',') like ',%{$tag}%,'";
-        if($month)  $where .= "createdDate like '" . str_replace('_', '-', $month) . "%'";
+        $where = array();
+        if($author) $where[] = 'author = ' . $this->dbh->quote($author);
+        if($tag)    $where[] = "concat(',', keywords, ',') like " . $this->dbh->quote(",%{$tag}%,");
+        if($month)  $where[] = 'createdDate like ' . $this->dbh->quote(str_replace('_', '-', $month) . '%');
+        $where = join(' AND ', $where);
 
         $articles = $this->loadModel('article')->getList('blog', $this->tree->getFamily($categoryID, 'blog'), $mode, $where, $orderBy = 'id_desc', $pager);
         $title    = '';

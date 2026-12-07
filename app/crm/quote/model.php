@@ -11,8 +11,10 @@ class quoteModel extends model
 
     public function getList($status = '', $orderBy = 'id_desc', $pager = null)
     {
+        $customerIdList = $this->loadModel('customer')->getCustomersSawByMe();
         return $this->dao->select('*')->from(TABLE_QUOTE)
             ->where('deleted')->eq(0)
+            ->andWhere('customer')->in(array_keys($customerIdList))
             ->beginIF($status)->andWhere('status')->eq($status)->fi()
             ->orderBy($orderBy)
             ->page($pager)

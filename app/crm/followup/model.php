@@ -6,6 +6,30 @@ class followupModel extends model
         return $this->dao->select('*')->from(TABLE_FOLLOWUP)->where('id')->eq($id)->fetch();
     }
 
+    /**
+     * Get the customer id of a followup object.
+     * 
+     * @param  string $objectType 
+     * @param  int    $objectId 
+     * @access public
+     * @return int
+     */
+    public function getObjectCustomer($objectType, $objectId)
+    {
+        $tables = array(
+            'customer'    => TABLE_CUSTOMER,
+            'contact'     => TABLE_CONTACT,
+            'order'       => TABLE_ORDER,
+            'contract'    => TABLE_CONTRACT,
+            'opportunity' => TABLE_OPPORTUNITY,
+            'quote'       => TABLE_QUOTE,
+        );
+        if(!isset($tables[$objectType])) return 0;
+
+        if($objectType == 'customer') return $this->dao->select('id')->from(TABLE_CUSTOMER)->where('id')->eq($objectId)->fetch('id');
+        return $this->dao->select('customer')->from($tables[$objectType])->where('id')->eq($objectId)->fetch('customer');
+    }
+
     public function getList($objectType = '', $objectId = 0, $orderBy = 'id_desc', $pager = null)
     {
         return $this->dao->select('*')->from(TABLE_FOLLOWUP)

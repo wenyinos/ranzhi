@@ -61,6 +61,7 @@ class user extends control
         if(!empty($_POST))
         {
             $user = $this->user->login($this->post->account, $this->post->password);
+            if($user) session_regenerate_id(true);
             if($this->app->getViewType() == 'json')
             {
                 if($user)
@@ -100,9 +101,15 @@ class user extends control
                     $method = str_replace('f=', '', $method);
                 }
 
-                if(commonModel::hasPriv($module, $method))
+                $locateURL    = urldecode((string)$this->post->referer);
+                $targetHost   = parse_url($locateURL, PHP_URL_HOST);
+                $targetScheme = strtolower((string)parse_url($locateURL, PHP_URL_SCHEME));
+                $serverHost   = preg_replace('/:\d+$/', '', (string)$_SERVER['HTTP_HOST']);
+                $isLocalURL   = ($targetHost === null or $targetHost === false or strcasecmp($targetHost, $serverHost) === 0) and ($targetScheme === '' or in_array($targetScheme, array('http', 'https')));
+
+                if(commonModel::hasPriv($module, $method) and $isLocalURL)
                 {
-                    $this->send(array('result'=>'success', 'locate' => urldecode($this->post->referer)));
+                    $this->send(array('result'=>'success', 'locate' => $locateURL));
                 }
                 else
                 {
@@ -333,7 +340,8 @@ class user extends control
      */
     public function admin($deptID = 0, $mode = 'normal', $query = '', $orderBy = 'id_asc', $recTotal = 0, $recPerPage = 10, $pageID = 1)
     {
-        if($this->post->query) die($this->locate(inlink('admin', "deptID=$deptID&mode=&query={$this->post->query}&orderBy=$orderBy&recTotal=0&recPerPage=$recPerPage&pageID=1")));
+        if(!is_string($orderBy) or !preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $orderBy)) $orderBy = 'id_asc';
+        if($this->post->query) die($this->locate(inlink('admin', "deptID=$deptID&mode=&query=" . urlencode($this->post->query) . "&orderBy=$orderBy&recTotal=0&recPerPage=$recPerPage&pageID=1")));
 
         $this->app->loadClass('pager', $static = true);
         $pager = new pager($recTotal, $recPerPage, $pageID);
@@ -365,7 +373,8 @@ class user extends control
      */
     public function colleague($deptID = 0, $query = '', $orderBy = 'id_asc', $recTotal = 0, $recPerPage = 10, $pageID = 1)
     {
-        if($this->post->query) die($this->locate(inlink('colleague', "deptID=$deptID&query={$this->post->query}&orderBy=$orderBy&recTotal=0&recPerPage=$recPerPage&pageID=1")));
+        if(!is_string($orderBy) or !preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $orderBy)) $orderBy = 'id_asc';
+        if($this->post->query) die($this->locate(inlink('colleague', "deptID=$deptID&query=" . urlencode($this->post->query) . "&orderBy=$orderBy&recTotal=0&recPerPage=$recPerPage&pageID=1")));
 
         $this->app->loadLang('user', 'sys');
         $this->app->loadClass('pager', $static = true);
@@ -394,7 +403,14 @@ class user extends control
         if(!$userID) $this->send(array('result'=>'fail', 'message' => $this->lang->user->actionFail));       
 
         $result = $this->user->forbid($userID);
-        if($result) die($this->send(array('result'=>'success', 'locate' => $this->server->http_referer)));
+        if($result)
+        {
+            $referer     = (string)$this->server->http_referer;
+            $refererHost = parse_url($referer, PHP_URL_HOST);
+            $serverHost  = preg_replace('/:\d+$/', '', (string)$_SERVER['HTTP_HOST']);
+            if(!$referer or ($refererHost !== null and $refererHost !== false and strcasecmp($refererHost, $serverHost) !== 0)) $referer = inlink('admin');
+            die($this->send(array('result'=>'success', 'locate' => $referer)));
+        }
 
         $this->send(array('result' => 'fail', 'message' => dao::getError()));
     }
@@ -411,7 +427,14 @@ class user extends control
         if(!$userID) $this->send(array('result'=>'fail', 'message' => $this->lang->user->actionFail));       
 
         $result = $this->user->active($userID);
-        if($result) die($this->send(array('result'=>'success', 'locate' => $this->server->http_referer)));
+        if($result)
+        {
+            $referer     = (string)$this->server->http_referer;
+            $refererHost = parse_url($referer, PHP_URL_HOST);
+            $serverHost  = preg_replace('/:\d+$/', '', (string)$_SERVER['HTTP_HOST']);
+            if(!$referer or ($refererHost !== null and $refererHost !== false and strcasecmp($refererHost, $serverHost) !== 0)) $referer = inlink('admin');
+            die($this->send(array('result'=>'success', 'locate' => $referer)));
+        }
 
         $this->send(array( 'result' => 'fail', 'message' => dao::getError()));
     }
@@ -480,6 +503,7 @@ class user extends control
     public function vcard($user)
     {
         $user = $this->user->getByAccount($user);
+        if(!$user or ($user->account != $this->app->user->account and $this->app->user->admin != 'super')) $this->send(array('result' => 'fail', 'message' => $this->lang->fail));
 
         $deptList = $this->loadModel('tree')->getPairs(0, 'dept');
         $dept = zget($deptList, $user->dept, ' ');
@@ -527,6 +551,7 @@ END:VCARD";
     public function cropAvatar($image)
     {
         $image = $this->loadModel('file')->getByID($image);
+        if(!$image or $image->createdBy != $this->app->user->account) $this->locate(inlink('profile'));
 
         if(!empty($_POST))
         {

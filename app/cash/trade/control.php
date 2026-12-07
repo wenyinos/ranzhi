@@ -410,10 +410,11 @@ class trade extends control
         $investCategories = $this->trade->getSystemCategoryPairs('invest');
 
         $invests = $this->dao->select('*')->from(TABLE_TRADE)->where('type')->eq('invest')->fetchAll();
+        $redeemed = $this->dao->select('investID, sum(money) as value')->from(TABLE_TRADE)->where('type')->eq('redeem')->groupBy('investID')->fetchPairs('investID', 'value');
         $investList = array('' => '');
         foreach($invests as $invest)
         {
-            $redeem = $this->dao->select("sum(money) as value")->from(TABLE_TRADE)->where('investID')->eq($invest->id)->andWhere('type')->eq('redeem')->fetch('value');
+            $redeem = isset($redeemed[$invest->id]) ? $redeemed[$invest->id] : 0;
             if($redeem >= $invest->money) continue;
             $investList[$invest->id] = $invest->date . $depositorList[$invest->depositor] . $this->lang->trade->invest . zget($currencySign, $invest->currency) . $invest->money;
         }
@@ -451,10 +452,11 @@ class trade extends control
         $currencySign  = $this->loadModel('common', 'sys')->getCurrencySign();
 
         $loans = $this->dao->select('*')->from(TABLE_TRADE)->where('type')->eq('loan')->fetchAll();
+        $repaid = $this->dao->select('loanID, sum(money) as value')->from(TABLE_TRADE)->where('type')->eq('repay')->groupBy('loanID')->fetchPairs('loanID', 'value');
         $loanList = array('' => '');
         foreach($loans as $loan)
         {
-            $repay = $this->dao->select("sum(money) as value")->from(TABLE_TRADE)->where('loanID')->eq($loan->id)->andWhere('type')->eq('repay')->fetch('value');
+            $repay = isset($repaid[$loan->id]) ? $repaid[$loan->id] : 0;
             if($repay >= $loan->money) continue;
             $loanList[$loan->id] = $loan->date . $depositorList[$loan->depositor] . $this->lang->trade->loan . zget($currencySign, $loan->currency) . $loan->money;
         }
@@ -663,6 +665,7 @@ class trade extends control
 
         $dataList = array();
         $existTrades = array(); 
+        $mainIndexes = array();
         $i = 0;
         foreach($rows as $row)
         {
@@ -747,24 +750,39 @@ class trade extends control
             $fee = $data['fee'];
             unset($data['fee']);
             $dataList[$i] = $data;
-
-            $existTrade = $this->dao->select('*')->from(TABLE_TRADE)
-                ->where('money')->eq($data['money'])
-                ->andWhere('date')->eq($data['date'])
-                ->andWhere('type')->eq($data['type'])
-                ->andWhere('category')->eq($data['category'])
-                ->fetch();
-            if($existTrade) $existTrades[$i] = $existTrade;
+            $mainIndexes[] = $i;
 
             if($schema->fee and $fee)
             {
-                $i + 1;
+                $i++;
                 $data['type']  = 'out';
                 $data['money'] = $fee;
                 $data['desc']  = '';
                 $dataList[$i]    = $data;
             }
             $i++;
+        }
+
+        /* Check duplicated trades in one query. */
+        if($mainIndexes)
+        {
+            $checkDates = array();
+            foreach($mainIndexes as $index) if($dataList[$index]['date']) $checkDates[$dataList[$index]['date']] = $dataList[$index]['date'];
+
+            $candidates = $this->dao->select('*')->from(TABLE_TRADE)
+                ->where('date')->in($checkDates)
+                ->andWhere('type')->in(array('in', 'out'))
+                ->fetchAll();
+
+            $existMap = array();
+            foreach($candidates as $candidate) $existMap[number_format((float)$candidate->money, 2, '.', '') . '|' . $candidate->date . '|' . $candidate->type . '|' . $candidate->category] = $candidate;
+
+            foreach($mainIndexes as $index)
+            {
+                $data = $dataList[$index];
+                $key  = number_format((float)$data['money'], 2, '.', '') . '|' . $data['date'] . '|' . $data['type'] . '|' . $data['category'];
+                if(isset($existMap[$key])) $existTrades[$index] = $existMap[$key];
+            }
         }
 
         $this->view->title        = $this->lang->trade->showImport;

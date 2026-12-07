@@ -145,7 +145,7 @@ class block extends control
         $expensePriv = (isset($rights['tradebrowse']['out']) or $this->app->user->admin == 'super') ? true : false; 
 
         if(!is_object($this->params)) $this->params = new stdclass();
-        $this->params->type = !empty($this->params->type) ? $this->params->type : 'all';
+        $this->params->type = (!empty($this->params->type) and is_string($this->params->type)) ? $this->params->type : 'all';
         $this->view->trades = $this->dao->select('*')->from(TABLE_TRADE)
             ->where('1=1')
             ->beginIF($this->params->type != 'all')->andWhere('type')->eq($this->params->type)->fi()
@@ -220,7 +220,12 @@ class block extends control
     public function processParams()
     {
         $params = $this->get->param;
-        $this->params = json_decode(base64_decode($params));
+        $this->params = json_decode(base64_decode((string)$params));
+        if(!is_object($this->params)) $this->params = new stdclass();
+
+        if(!isset($this->params->orderBy) or !is_string($this->params->orderBy) or !preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $this->params->orderBy)) $this->params->orderBy = 'id_desc';
+        if(!isset($this->params->num) or !is_numeric($this->params->num)) $this->params->num = 15;
+        $this->params->num = (int)$this->params->num;
 
         $this->view->sso  = base64_decode($this->get->sso);
         $this->view->code = $this->get->blockid;

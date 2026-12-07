@@ -208,3 +208,4 @@ $lang->trade->excel->title->depositor = '賬號盈虧表';
 
 $lang->trade->excel->help = new stdclass();
 $lang->trade->excel->help->depositor = '本報表不區分幣種。';
+$lang->trade->skipZero = '（已跳過 %d 條金額為 0 的記錄）';

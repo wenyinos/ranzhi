@@ -208,3 +208,4 @@ $lang->trade->excel->title->depositor = '账号盈亏表';
 
 $lang->trade->excel->help = new stdclass();
 $lang->trade->excel->help->depositor = '本报表不区分币种。';
+$lang->trade->skipZero = '（已跳过 %d 条金额为 0 的记录）';

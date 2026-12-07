@@ -47,7 +47,7 @@
                   <?php if(!empty($task->parent)) echo "<span class='label'>{$lang->task->childrenAB}</span>"?>
                 </div>
                 <?php if(!empty($task->desc)): ?>
-                <div class='text-muted'><?php echo trim($task->name) == trim($task->desc) ? '' : $task->desc;?></div>
+                <div class='text-muted'><?php echo trim($task->name) == trim($task->desc) ? '' : validater::filterXSS($task->desc);?></div>
                 <?php endif; ?>
                 <div class='task-info clearfix'>
                   <div class='pull-left'>

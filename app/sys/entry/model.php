@@ -345,7 +345,7 @@ class entryModel extends model
      */
     public function createKey()
     {
-        return md5(rand());
+        return bin2hex(random_bytes(16));
     }
 
     /**

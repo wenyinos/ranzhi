@@ -203,11 +203,9 @@ class leads extends control
         $contactCount = $this->dao->select('count(*) as count')->from(TABLE_CONTACT)->where('assignedTo')->eq($this->app->user->account)->andWhere('status')->eq('wait')->fetch('count');
         if($contactCount >= $remain) $this->send(array('result' => 'fail', 'message' => $this->lang->leads->tips->apply));
 
-        $contacts = $this->dao->select('*')->from(TABLE_CONTACT)->where('status')->eq('wait')->andWhere('assignedTo')->eq('')->orderBy('id_desc')->limit($limit)->fetchAll();
-        foreach($contacts as $contact)
-        {
-            $this->dao->update(TABLE_CONTACT)->set('assignedTo')->eq($this->app->user->account)->where('id')->eq($contact->id)->exec();
-        }
+        /* Claim leads atomically, so two concurrent requests can not take the same lead. */
+        $sql = "UPDATE " . TABLE_CONTACT . " SET `assignedTo` = " . $this->dbh->quote($this->app->user->account) . " WHERE `status` = 'wait' AND `assignedTo` = '' ORDER BY `id` DESC LIMIT " . (int)$limit;
+        $this->dao->query($sql);
         if(!dao::isError()) return $this->send(array('result' => 'success', 'locate' => inlink('browse', "mode=assignedTo")));
         $this->send(array('result' => 'fail', 'message' => dao::getError()));
     }

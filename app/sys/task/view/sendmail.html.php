@@ -27,7 +27,7 @@
   <td style='padding: 10px; border: none;'>
     <fieldset style='border: 1px solid #e5e5e5'>
       <legend style='color: #114f8e'><?php echo $lang->task->desc;?></legend>
-      <div style='padding:5px;'><?php echo $task->desc;?></div>
+      <div style='padding:5px;'><?php echo validater::filterXSS($task->desc);?></div>
     </fieldset>
   </td>
 </tr>

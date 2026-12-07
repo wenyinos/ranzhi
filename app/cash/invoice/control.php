@@ -64,6 +64,9 @@ class invoice extends control
 
     public function verify($invoiceID)
     {
+        $invoice = $this->invoice->getByID($invoiceID);
+        if(!$invoice or $invoice->status == 'verified') $this->send(array('result' => 'fail', 'message' => $this->lang->fail));
+
         $this->invoice->verify($invoiceID);
         if(dao::isError()) $this->send(array('result' => 'fail', 'message' => dao::getError()));
         $this->send(array('result' => 'success', 'message' => $this->lang->invoice->verifySuccess, 'locate' => inlink('browse')));
@@ -71,6 +74,9 @@ class invoice extends control
 
     public function delete($invoiceID)
     {
+        $invoice = $this->invoice->getByID($invoiceID);
+        if(!$invoice or ($invoice->createdBy != $this->app->user->account and $this->app->user->admin != 'super')) $this->send(array('result' => 'fail', 'message' => $this->lang->fail));
+
         $this->invoice->delete(TABLE_INVOICE, $invoiceID);
         if(dao::isError()) $this->send(array('result' => 'fail', 'message' => dao::getError()));
         $this->send(array('result' => 'success', 'locate' => inlink('browse')));

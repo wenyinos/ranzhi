@@ -23,12 +23,24 @@ class sso extends control
         $auth   = $this->get->auth;
         $userIP = $this->get->userIP;
         $sso    = $this->sso->getByToken($token); 
-        $entry  = $this->loadModel('entry')->getById($sso->entry);
+        if(!$sso) die(json_encode(array('status' => 'fail', 'data' => 'check failed.', 'md5' => md5('check failed.'))));
 
+        $entry  = $this->loadModel('entry')->getById($sso->entry);
+        if(!$entry) die(json_encode(array('status' => 'fail', 'data' => 'check failed.', 'md5' => md5('check failed.'))));
+
+        $useCallback = false;
         if(isset($_GET['callback']))
         {
-            $callback = urldecode($this->get->callback);
-            $sign     = strpos($callback, '&') === false ? '?' : '&';
+            $callback       = urldecode($this->get->callback);
+            $callbackHost   = parse_url($callback, PHP_URL_HOST);
+            $callbackScheme = strtolower((string)parse_url($callback, PHP_URL_SCHEME));
+            $entryHost      = parse_url($entry->login, PHP_URL_HOST);
+
+            if(($callbackHost === null or $callbackHost === false or ($entryHost and strcasecmp($callbackHost, $entryHost) === 0)) and ($callbackScheme === '' or in_array($callbackScheme, array('http', 'https'))))
+            {
+                $useCallback = true;
+                $sign        = strpos($callback, '&') === false ? '?' : '&';
+            }
         }
 
         if($this->sso->checkIP($entry->code))
@@ -45,7 +57,7 @@ class sso extends control
                     $data->id       = $user->id;
                     $data->dept     = $user->dept;
                     $data->account  = $user->account;
-                    $data->password = $this->app->user->password;
+                    $data->authcode = hash_hmac('sha256', $user->account . $token, $entry->key);
                     $data->realname = $user->realname;
                     $data->role     = $user->role;
                     $data->gender   = $user->gender;
@@ -62,7 +74,7 @@ class sso extends control
                     $response['md5']    = md5($response['data']);
 
                     if(!empty($_GET['referer'])) $response['referer'] = $this->get->referer;
-                    if(isset($callback)) $this->locate($callback . $sign . http_build_query($response));
+                    if($useCallback) $this->locate($callback . $sign . http_build_query($response));
                     die(json_encode($response));
                 }
             }
@@ -73,7 +85,7 @@ class sso extends control
         $response['md5']    = md5($response['data']);
 
         if(!empty($_GET['referer'])) $response['referer'] = $this->get->referer;
-        if(isset($callback)) $this->locate($callback . $sign . http_build_query($response));
+        if($useCallback) $this->locate($callback . $sign . http_build_query($response));
         die(json_encode($response));
     }
 
@@ -88,8 +100,9 @@ class sso extends control
     {
         if($this->post->account)  $account  = $this->post->account;
         if($this->post->authcode) $authcode = $this->post->authcode;
+        $token = $this->post->token;
 
-        $user = $this->sso->identify($code, $account, $authcode);
+        $user = $this->sso->identify($code, $account, $authcode, $token);
         if($user)
         {
             $response['status'] = 'success';

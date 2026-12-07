@@ -21,7 +21,7 @@
     </tr>
     <tr>
       <th><?php echo $lang->invoice->taxAmount;?></th>
-      <td><?php echo html::input('taxAmount', '', "class='form-control text-right'");?></td>
+      <td><?php echo html::input('taxAmount', '', "class='form-control text-right' readonly");?></td>
       <th></th>
       <td></td>
     </tr>

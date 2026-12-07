@@ -32,7 +32,7 @@
     </tr>
     <tr>
       <th><?php echo $lang->opportunity->description;?></th>
-      <td colspan='3'><?php echo $opportunity->description;?></td>
+      <td colspan='3'><?php echo validater::filterXSS($opportunity->description);?></td>
     </tr>
   </table>
 

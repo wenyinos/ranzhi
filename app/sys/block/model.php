@@ -248,6 +248,40 @@ class blockModel extends model
     }
 
     /**
+     * Print blocks of one region.
+     * 
+     * @param  array  $layouts 
+     * @param  string $regionName 
+     * @param  string $position 
+     * @access public
+     * @return void
+     */
+    public function printRegion($layouts = array(), $regionName = '', $position = '')
+    {
+        $appName = $this->app->getAppName();
+        $orders  = $this->dao->select('`order`')->from(TABLE_BLOCK)
+            ->where('account')->eq($this->app->user->account)
+            ->andWhere('app')->eq($appName)
+            ->andWhere('hidden')->eq(0)
+            ->orderBy('`order`')
+            ->fetchAll();
+
+        foreach($orders as $item)
+        {
+            $block = $this->getBlock($item->order, $appName);
+            if(empty($block)) continue;
+
+            echo "<div class='panel block-" . htmlspecialchars($block->block) . "'>";
+            if(!empty($block->title)) echo "<div class='panel-heading'><strong>" . htmlspecialchars($block->title) . "</strong></div>";
+            echo "<div class='panel-body'>";
+            if($block->block == 'html' and !empty($block->params->html)) echo htmlspecialchars_decode($block->params->html);
+            elseif($block->block == 'rss') echo $this->getRss($block);
+            elseif($block->source != '') echo $this->getEntry($block);
+            echo "</div></div>";
+        }
+    }
+
+    /**
      * Get hidden blocks
      * 
      * @access public

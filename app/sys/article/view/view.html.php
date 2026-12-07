@@ -32,7 +32,7 @@ js::set('articleID', $article->id);
         <?php endif; ?>
       </header>
       <section class="article-content">
-        <?php echo $article->content;?>
+        <?php echo validater::filterXSS($article->content);?>
       </section>
       <section>
         <?php $this->article->printFiles($article->files);?>
@@ -59,6 +59,6 @@ js::set('articleID', $article->id);
     <div id='commentBox'><?php echo $this->fetch('message', 'comment', "objectType=article&objectID={$article->id}");?></div>
     <?php echo html::a('', '', "name='comment'");?>
   </div>
-  <div class='col-md-3'></div>
+  <div class='col-md-3'><?php $this->block->printRegion(array(), 'article_view', 'side');?></div>
 </div>
 <?php include '../../common/view/footer.html.php'; ?>

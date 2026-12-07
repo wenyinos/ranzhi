@@ -129,6 +129,16 @@ class leave extends control
     public function view($leaveID, $type = '')
     {
         $leave = $this->leave->getByID($leaveID);
+        if(!$leave) $this->send(array('result' => 'fail', 'message' => $this->lang->fail));
+
+        $account = $this->app->user->account;
+        $canView = $leave->createdBy == $account or $leave->reviewedBy == $account or $this->app->user->admin == 'super';
+        if(!$canView)
+        {
+            $createdUser = $this->loadModel('user')->getByAccount($leave->createdBy);
+            $dept        = $createdUser ? $this->loadModel('tree')->getByID($createdUser->dept) : false;
+            if(empty($dept) or strpos(",{$dept->moderators},", ",{$account},") === false) $this->send(array('result' => 'fail', 'message' => $this->lang->leave->denied));
+        }
 
         $this->view->title = $this->lang->leave->view;
         $this->view->depts = $this->loadModel('tree')->getPairs(0, 'dept');
@@ -172,7 +182,7 @@ class leave extends control
         }
         else
         {
-            $this->leave->review($id, $status);
+            if(!$this->leave->review($id, $status)) $this->send(array('result' => 'fail', 'message' => $this->lang->fail));
         }
         if(dao::isError()) $this->send(array('result' => 'fail', 'message' => dao::getError()));
 

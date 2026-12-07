@@ -29,7 +29,7 @@
           <strong><?php echo empty($task->parent) ? $task->name : html::a(inlink('view', "taskID={$parent->id}"), $parent->name, "title={$lang->task->parent}") . "<i class='icon-chevron-right'> </i>" . $task->name;?></strong>
         </div>
         <div class='panel-body'>
-          <?php echo $task->desc;?>
+          <?php echo validater::filterXSS($task->desc);?>
           <div><?php echo $this->fetch('file', 'printFiles', array('files' =>$task->files, 'fieldset' => 'false'))?></div>
         </div>
       </div>

@@ -227,7 +227,7 @@ class contractModel extends model
 
                     $order = new stdclass();
                     $order->status     = 'signed';
-                    $order->real       = $contract->real[$key];
+                    $order->real       = isset($contract->real[$key]) ? $contract->real[$key] : 0;
                     $order->signedBy   = $contract->signedBy;
                     $order->signedDate = $contract->signedDate;
                     $this->dao->update(TABLE_ORDER)->data($order)->where('id')->eq($orderID)->exec();
@@ -320,7 +320,7 @@ class contractModel extends model
                         $this->dao->insert(TABLE_CONTRACTORDER)->data($contractOrder)->exec();
 
                         $order = new stdclass();
-                        $order->real       = $data->real[$key];
+                        $order->real       = isset($data->real[$key]) ? $data->real[$key] : 0;
                         $order->signedBy   = $data->signedBy;
                         $order->signedDate = $data->signedDate;
                         $order->status     = 'signed';
@@ -355,6 +355,15 @@ class contractModel extends model
             {
                 foreach($data->order as $orderID)
                 {
+                    /* Do not reset an order which is still in another normal contract. */
+                    $otherContract = $this->dao->select('t1.contract')->from(TABLE_CONTRACTORDER)->alias('t1')
+                        ->leftJoin(TABLE_CONTRACT)->alias('t2')->on('t1.contract = t2.id')
+                        ->where('t1.order')->eq($orderID)
+                        ->andWhere('t1.contract')->ne($contractID)
+                        ->andWhere('t2.status')->eq('normal')
+                        ->fetch();
+                    if($otherContract) continue;
+
                     $order = new stdclass();
                     $order->status     = 'normal';
                     $order->real       = 0;
@@ -855,7 +864,7 @@ class contractModel extends model
         $totalAmount  = array();
         $currencyList = $this->loadModel('common', 'sys')->getCurrencyList();
         $currencySign = $this->common->getCurrencySign();
-        $totalReturn  = $this->dao->select('*')->from(TABLE_PLAN)->fetchGroup('contract');
+        $totalReturn  = $this->dao->select('*')->from(TABLE_PLAN)->where('contract')->in(array_keys($contracts))->fetchGroup('contract');
 
         foreach($contracts as $contract)
         {

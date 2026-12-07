@@ -426,7 +426,7 @@ class order extends control
                 $order->signedDate     = substr($order->signedDate, 0, 10);
                 $order->activatedDate  = substr($order->activatedDate, 0, 10);
                 $order->contactedDate  = substr($order->contactedDate, 0, 10);
-                $order->nextDate       = substr($order->contactedDate, 0, 10);
+                $order->nextDate       = substr($order->nextDate, 0, 10);
                 $order->closedDate     = substr($order->closedDate, 0, 10);
 
                 $order->customer = $order->customerName;

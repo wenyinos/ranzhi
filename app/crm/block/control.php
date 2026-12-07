@@ -152,17 +152,25 @@ class block extends control
         $this->app->loadLang('task', 'sys');
 
         $params = $this->get->param;
-        $params = json_decode(base64_decode($params));
+        $params = json_decode(base64_decode((string)$params));
+        if(!is_object($params)) $params = new stdclass();
+        if(!isset($params->account) or !is_string($params->account)) $params->account = '';
+
+        $orderBy = isset($params->orderBy) ? (string)$params->orderBy : 'id_desc';
+        if(!preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $orderBy)) $orderBy = 'id_desc';
+        $num = isset($params->num) ? (int)$params->num : 10;
 
         $this->view->sso    = base64_decode($this->get->sso);
         $this->view->code   = $this->get->blockid;
 
         $this->view->tasks = $this->dao->select('*')->from(TABLE_TASK)
             ->where('deleted')->eq(0)
-            ->andWhere("(createdBy='$params->account' OR assignedTo = '$params->account')")
-            ->beginIF(isset($params->status) and join($params->status) != false)->andWhere('status')->in($params->status)->fi()
-            ->orderBy($params->orderBy)
-            ->limit($params->num)
+            ->andWhere('createdBy', true)->eq($params->account)
+            ->orWhere('assignedTo')->eq($params->account)
+            ->markRight(1)
+            ->beginIF(isset($params->status) and is_array($params->status) and join($params->status) != false)->andWhere('status')->in($params->status)->fi()
+            ->orderBy($orderBy)
+            ->limit($num)
             ->fetchAll('id');
 
         $this->display();

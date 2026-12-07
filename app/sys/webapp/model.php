@@ -166,7 +166,8 @@ class webappModel extends model
             {
                 $webapp->code = substr($webapp->code, strlen($this->config->webapp->codePrefix));
             }
-            $newWebapps[$webapp->code] = $webapp;
+            $index = $key == 'id' ? $webapp->id : $webapp->code;
+            $newWebapps[$index] = $webapp;
         }
         return $newWebapps;
     }

@@ -179,6 +179,32 @@ class groupModel extends model
     }
 
     /**
+     * Get users of groups, grouped by group id.
+     * 
+     * @param  array  $groupIDList 
+     * @access public
+     * @return array
+     */
+    public function getUserPairsByGroups($groupIDList)
+    {
+        $groupUsers = array();
+        if(empty($groupIDList)) return $groupUsers;
+
+        foreach($groupIDList as $groupID) $groupUsers[$groupID] = array();
+
+        $users = $this->dao->select('t1.`group`, t2.account, t2.realname')
+            ->from(TABLE_USERGROUP)->alias('t1')
+            ->leftJoin(TABLE_USER)->alias('t2')->on('t1.account = t2.account')
+            ->where('t1.`group`')->in($groupIDList)
+            ->andWhere('t2.deleted')->eq(0)
+            ->orderBy('t2.account')
+            ->fetchAll();
+
+        foreach($users as $user) $groupUsers[$user->group][$user->account] = $user->realname;
+        return $groupUsers;
+    }
+
+    /**
      * Delete a group.
      * 
      * @param  int    $groupID 
@@ -202,6 +228,8 @@ class groupModel extends model
      */
     public function updatePrivByGroup($groupID, $menu, $version)
     {
+        $this->dao->begin();
+
         /* Set priv when have version. */
         if($version)
         {
@@ -232,10 +260,14 @@ class groupModel extends model
                     }
                 }
             }
+            if(dao::isError())
+            {
+                $this->dao->rollBack();
+                return false;
+            }
+            $this->dao->commit();
             return true;
         }
-
-        /* Delete old. */
         $this->dao->delete()->from(TABLE_GROUPPRIV)->where('`group`')->eq($groupID)
             ->andWhere('module')->notin('apppriv,tradebrowse')
             ->beginIF($menu)->andWhere('module')->in($this->getMenuModules($menu))->fi()
@@ -256,6 +288,12 @@ class groupModel extends model
                 }
             }
         }
+        if(dao::isError())
+        {
+            $this->dao->rollBack();
+            return false;
+        }
+        $this->dao->commit();
         return true;
     }
 
@@ -292,11 +330,17 @@ class groupModel extends model
      */
     public function updateUser($groupID)
     {
+        $this->dao->begin();
+
         /* Delete old. */
         $this->dao->delete()->from(TABLE_USERGROUP)->where('`group`')->eq($groupID)->exec();
 
         /* Insert new. */
-        if($this->post->members == false) return;
+        if($this->post->members == false)
+        {
+            $this->dao->commit();
+            return;
+        }
         foreach($this->post->members as $account)
         {
             $data          = new stdclass();
@@ -304,7 +348,13 @@ class groupModel extends model
             $data->group   = $groupID;
             $this->dao->insert(TABLE_USERGROUP)->data($data)->exec();
         }
-        return !dao::isError();
+        if(dao::isError())
+        {
+            $this->dao->rollBack();
+            return false;
+        }
+        $this->dao->commit();
+        return true;
     }
     
     /**

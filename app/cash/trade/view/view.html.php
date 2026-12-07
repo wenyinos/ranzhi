@@ -22,7 +22,7 @@
     <div class='panel'>
       <div class='panel-heading'><strong><?php echo $lang->trade->desc;?></strong></div>
       <div class='panel-body'>
-        <?php echo $trade->desc;?>
+        <?php echo validater::filterXSS($trade->desc);?>
         <div><?php echo $this->fetch('file', 'printFiles', array('files' => $trade->files, 'fieldset' => 'false'))?></div>
       </div>
     </div>

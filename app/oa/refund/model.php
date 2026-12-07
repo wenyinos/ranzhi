@@ -342,6 +342,31 @@ class refundModel extends model
         $now     = helper::now();
         $data    = new stdclass();
 
+        if(!$refund) return array('result' => 'fail', 'message' => $this->lang->fail);
+
+        /* Check whether current user is the reviewer of this refund. */
+        if($refund->status == 'wait')
+        {
+            if(!empty($this->config->refund->firstReviewer))
+            {
+                if($account != $this->config->refund->firstReviewer and $this->app->user->admin != 'super') return array('result' => 'fail', 'message' => $this->lang->fail);
+            }
+            else
+            {
+                $createdUser = $this->loadModel('user')->getByAccount($refund->createdBy);
+                $deptList    = $this->loadModel('tree')->getDeptManagedByMe($account);
+                if(!$createdUser or (!isset($deptList[$createdUser->dept]) and $this->app->user->admin != 'super')) return array('result' => 'fail', 'message' => $this->lang->fail);
+            }
+        }
+        elseif($refund->status == 'doing')
+        {
+            if($account != $this->config->refund->secondReviewer and $this->app->user->admin != 'super') return array('result' => 'fail', 'message' => $this->lang->fail);
+        }
+        else
+        {
+            return array('result' => 'fail', 'message' => $this->lang->fail);
+        }
+
         if($this->post->allReject or $this->post->status == 'reject')
         {
             $status = 'reject';
@@ -405,6 +430,7 @@ class refundModel extends model
     public function reimburse($refundID)
     {
         $refund = $this->getByID($refundID);
+        if(!$refund or $refund->status != 'pass') return false;
 
         $data = new stdclass();
         $data->status     = 'finish';

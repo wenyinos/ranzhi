@@ -176,8 +176,8 @@ class cron extends control
                         }
                         elseif(isset($crons[$id]) and $crons[$id]->type == 'system')
                         {
-                            exec($cron['command'], $output, $return);
-                            if($output) $output = join("\n", $output);
+                            /* System commands are disabled for security. */
+                            $output = 'system command is disabled.';
                         }
 
                         /* Save log. */

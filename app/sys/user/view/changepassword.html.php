@@ -24,6 +24,10 @@
             <td class="col-xs-6"><?php echo $user->account;?></td><td></td>
           </tr>  
           <tr>
+            <th><?php echo $lang->user->oldPassword;?></th>
+            <td><?php echo html::password('oldPassword', '', "class='form-control'");?></td><td></td>
+          </tr>  
+          <tr>
             <th><?php echo $lang->user->newPassword;?></th>
             <td><?php echo html::password('password1', '', "class='form-control'");?></td><td></td>
           </tr>  

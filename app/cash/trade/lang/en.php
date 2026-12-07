@@ -207,3 +207,4 @@ $lang->trade->excel->title->depositor = ' Profit and Loss Statement';
 
 $lang->trade->excel->help = new stdclass();
 $lang->trade->excel->help->depositor = "This report don't differentiate currencies.";
+$lang->trade->skipZero = ' (%d records with zero amount were skipped)';

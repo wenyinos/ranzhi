@@ -35,7 +35,7 @@
     <tr>
       <td class='text-center'><?php echo $group->id;?></td>
       <td><?php echo $group->name;?></td>
-      <td class='visible-lg'><?php echo $group->desc;?></td>
+      <td class='visible-lg'><?php echo validater::filterXSS($group->desc);?></td>
       <td title='<?php echo $users;?>'><?php echo $users;?></td>
       <td class='text-center'>
 <?php
